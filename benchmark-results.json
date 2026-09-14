@@ -1,0 +1,744 @@
+{
+  "format": "semantic-studio-results/1",
+  "methodology": "Deterministic shared fixtures; static output reachability predicts tests. Baseline executed paths are the impact ground truth; skipped blocks do not count. Micro-averaged precision/recall. Generated TypeScript executes emitted expressions and control flow, without the IR interpreter. No speed claims.",
+  "summary": {
+    "average_compiled_blocks": 2.8,
+    "average_semantic_blocks": 3.2,
+    "average_reference_loc": 13.2,
+    "tasks": 5,
+    "test_cases": 48,
+    "semantic_passed": 48,
+    "reference_passed": 48,
+    "output_equivalent": 48,
+    "generated_equivalent": 48,
+    "compiled": 5,
+    "compilation_failures": 0,
+    "type_validation_failures": 0,
+    "roundtrip_passed": 5,
+    "mutations_detected": 5,
+    "blast_radius": {
+      "predicted_tests": 48,
+      "actually_touched_tests": 32,
+      "true_positives": 32,
+      "precision": 0.6666666666666666,
+      "recall": 1
+    }
+  },
+  "programs": [
+    {
+      "task": "fizzbuzz",
+      "compiled": true,
+      "type_validation_failures": 0,
+      "metrics": {
+        "semantic_blocks": 2,
+        "edges": 1,
+        "constraints": 0,
+        "tests": 6,
+        "generated_loc": 53,
+        "reference_loc": 6,
+        "max_graph_depth": 2
+      },
+      "tests": [
+        {
+          "id": "case_1",
+          "name": "1",
+          "semantic_passed": true,
+          "reference_passed": true,
+          "output_equivalent": true,
+          "generated_equivalent": true
+        },
+        {
+          "id": "case_2",
+          "name": "3",
+          "semantic_passed": true,
+          "reference_passed": true,
+          "output_equivalent": true,
+          "generated_equivalent": true
+        },
+        {
+          "id": "case_3",
+          "name": "5",
+          "semantic_passed": true,
+          "reference_passed": true,
+          "output_equivalent": true,
+          "generated_equivalent": true
+        },
+        {
+          "id": "case_4",
+          "name": "15",
+          "semantic_passed": true,
+          "reference_passed": true,
+          "output_equivalent": true,
+          "generated_equivalent": true
+        },
+        {
+          "id": "case_5",
+          "name": "16",
+          "semantic_passed": true,
+          "reference_passed": true,
+          "output_equivalent": true,
+          "generated_equivalent": true
+        },
+        {
+          "id": "case_6",
+          "name": "30",
+          "semantic_passed": true,
+          "reference_passed": true,
+          "output_equivalent": true,
+          "generated_equivalent": true
+        }
+      ]
+    },
+    {
+      "task": "shipping_price",
+      "compiled": true,
+      "type_validation_failures": 0,
+      "metrics": {
+        "semantic_blocks": 4,
+        "edges": 3,
+        "constraints": 0,
+        "tests": 10,
+        "generated_loc": 86,
+        "reference_loc": 15,
+        "max_graph_depth": 3
+      },
+      "tests": [
+        {
+          "id": "case_1",
+          "name": "1 kg / US / standard",
+          "semantic_passed": true,
+          "reference_passed": true,
+          "output_equivalent": true,
+          "generated_equivalent": true
+        },
+        {
+          "id": "case_2",
+          "name": "1 kg / GB / standard",
+          "semantic_passed": true,
+          "reference_passed": true,
+          "output_equivalent": true,
+          "generated_equivalent": true
+        },
+        {
+          "id": "case_3",
+          "name": "1 kg / US / priority",
+          "semantic_passed": true,
+          "reference_passed": true,
+          "output_equivalent": true,
+          "generated_equivalent": true
+        },
+        {
+          "id": "case_4",
+          "name": "2 kg / GB / priority",
+          "semantic_passed": true,
+          "reference_passed": true,
+          "output_equivalent": true,
+          "generated_equivalent": true
+        },
+        {
+          "id": "case_5",
+          "name": "20 kg / US / standard",
+          "semantic_passed": true,
+          "reference_passed": true,
+          "output_equivalent": true,
+          "generated_equivalent": true
+        },
+        {
+          "id": "case_6",
+          "name": "20 kg / CA / priority",
+          "semantic_passed": true,
+          "reference_passed": true,
+          "output_equivalent": true,
+          "generated_equivalent": true
+        },
+        {
+          "id": "case_7",
+          "name": "21 kg / US / standard",
+          "semantic_passed": true,
+          "reference_passed": true,
+          "output_equivalent": true,
+          "generated_equivalent": true
+        },
+        {
+          "id": "case_8",
+          "name": "25 kg / GB / standard",
+          "semantic_passed": true,
+          "reference_passed": true,
+          "output_equivalent": true,
+          "generated_equivalent": true
+        },
+        {
+          "id": "case_9",
+          "name": "30 kg / GB / priority",
+          "semantic_passed": true,
+          "reference_passed": true,
+          "output_equivalent": true,
+          "generated_equivalent": true
+        },
+        {
+          "id": "case_10",
+          "name": "0 kg / US / standard",
+          "semantic_passed": true,
+          "reference_passed": true,
+          "output_equivalent": true,
+          "generated_equivalent": true
+        }
+      ]
+    },
+    {
+      "task": "access_control",
+      "compiled": true,
+      "type_validation_failures": 0,
+      "metrics": {
+        "semantic_blocks": 4,
+        "edges": 2,
+        "constraints": 1,
+        "tests": 10,
+        "generated_loc": 73,
+        "reference_loc": 15,
+        "max_graph_depth": 2
+      },
+      "tests": [
+        {
+          "id": "case_1",
+          "name": "admin / article / active",
+          "semantic_passed": true,
+          "reference_passed": true,
+          "output_equivalent": true,
+          "generated_equivalent": true
+        },
+        {
+          "id": "case_2",
+          "name": "admin / settings / active",
+          "semantic_passed": true,
+          "reference_passed": true,
+          "output_equivalent": true,
+          "generated_equivalent": true
+        },
+        {
+          "id": "case_3",
+          "name": "admin / article / inactive",
+          "semantic_passed": true,
+          "reference_passed": true,
+          "output_equivalent": true,
+          "generated_equivalent": true
+        },
+        {
+          "id": "case_4",
+          "name": "editor / article / active",
+          "semantic_passed": true,
+          "reference_passed": true,
+          "output_equivalent": true,
+          "generated_equivalent": true
+        },
+        {
+          "id": "case_5",
+          "name": "editor / settings / active",
+          "semantic_passed": true,
+          "reference_passed": true,
+          "output_equivalent": true,
+          "generated_equivalent": true
+        },
+        {
+          "id": "case_6",
+          "name": "viewer / article / active",
+          "semantic_passed": true,
+          "reference_passed": true,
+          "output_equivalent": true,
+          "generated_equivalent": true
+        },
+        {
+          "id": "case_7",
+          "name": "viewer / settings / active",
+          "semantic_passed": true,
+          "reference_passed": true,
+          "output_equivalent": true,
+          "generated_equivalent": true
+        },
+        {
+          "id": "case_8",
+          "name": "guest / article / active",
+          "semantic_passed": true,
+          "reference_passed": true,
+          "output_equivalent": true,
+          "generated_equivalent": true
+        },
+        {
+          "id": "case_9",
+          "name": "editor / article / inactive",
+          "semantic_passed": true,
+          "reference_passed": true,
+          "output_equivalent": true,
+          "generated_equivalent": true
+        },
+        {
+          "id": "case_10",
+          "name": "viewer / article / inactive",
+          "semantic_passed": true,
+          "reference_passed": true,
+          "output_equivalent": true,
+          "generated_equivalent": true
+        }
+      ]
+    },
+    {
+      "task": "order_validation",
+      "compiled": true,
+      "type_validation_failures": 0,
+      "metrics": {
+        "semantic_blocks": 2,
+        "edges": 1,
+        "constraints": 0,
+        "tests": 8,
+        "generated_loc": 53,
+        "reference_loc": 14,
+        "max_graph_depth": 2
+      },
+      "tests": [
+        {
+          "id": "case_1",
+          "name": "0 items / unpaid / no address",
+          "semantic_passed": true,
+          "reference_passed": true,
+          "output_equivalent": true,
+          "generated_equivalent": true
+        },
+        {
+          "id": "case_2",
+          "name": "0 items / paid / address",
+          "semantic_passed": true,
+          "reference_passed": true,
+          "output_equivalent": true,
+          "generated_equivalent": true
+        },
+        {
+          "id": "case_3",
+          "name": "0 items / unpaid / address",
+          "semantic_passed": true,
+          "reference_passed": true,
+          "output_equivalent": true,
+          "generated_equivalent": true
+        },
+        {
+          "id": "case_4",
+          "name": "1 items / unpaid / no address",
+          "semantic_passed": true,
+          "reference_passed": true,
+          "output_equivalent": true,
+          "generated_equivalent": true
+        },
+        {
+          "id": "case_5",
+          "name": "1 items / unpaid / address",
+          "semantic_passed": true,
+          "reference_passed": true,
+          "output_equivalent": true,
+          "generated_equivalent": true
+        },
+        {
+          "id": "case_6",
+          "name": "1 items / paid / no address",
+          "semantic_passed": true,
+          "reference_passed": true,
+          "output_equivalent": true,
+          "generated_equivalent": true
+        },
+        {
+          "id": "case_7",
+          "name": "1 items / paid / address",
+          "semantic_passed": true,
+          "reference_passed": true,
+          "output_equivalent": true,
+          "generated_equivalent": true
+        },
+        {
+          "id": "case_8",
+          "name": "3 items / paid / address",
+          "semantic_passed": true,
+          "reference_passed": true,
+          "output_equivalent": true,
+          "generated_equivalent": true
+        }
+      ]
+    },
+    {
+      "task": "refund_eligibility",
+      "compiled": true,
+      "type_validation_failures": 0,
+      "metrics": {
+        "semantic_blocks": 4,
+        "edges": 2,
+        "constraints": 1,
+        "tests": 14,
+        "generated_loc": 74,
+        "reference_loc": 16,
+        "max_graph_depth": 2
+      },
+      "tests": [
+        {
+          "id": "case_1",
+          "name": "31 days / unopened / $10 / standard",
+          "semantic_passed": true,
+          "reference_passed": true,
+          "output_equivalent": true,
+          "generated_equivalent": true
+        },
+        {
+          "id": "case_2",
+          "name": "60 days / damaged / $700 / premium",
+          "semantic_passed": true,
+          "reference_passed": true,
+          "output_equivalent": true,
+          "generated_equivalent": true
+        },
+        {
+          "id": "case_3",
+          "name": "30 days / unopened / $50 / standard",
+          "semantic_passed": true,
+          "reference_passed": true,
+          "output_equivalent": true,
+          "generated_equivalent": true
+        },
+        {
+          "id": "case_4",
+          "name": "0 days / opened / $50 / premium",
+          "semantic_passed": true,
+          "reference_passed": true,
+          "output_equivalent": true,
+          "generated_equivalent": true
+        },
+        {
+          "id": "case_5",
+          "name": "10 days / opened / $50 / standard",
+          "semantic_passed": true,
+          "reference_passed": true,
+          "output_equivalent": true,
+          "generated_equivalent": true
+        },
+        {
+          "id": "case_6",
+          "name": "10 days / damaged / $50 / premium",
+          "semantic_passed": true,
+          "reference_passed": true,
+          "output_equivalent": true,
+          "generated_equivalent": true
+        },
+        {
+          "id": "case_7",
+          "name": "10 days / damaged / $50 / standard",
+          "semantic_passed": true,
+          "reference_passed": true,
+          "output_equivalent": true,
+          "generated_equivalent": true
+        },
+        {
+          "id": "case_8",
+          "name": "10 days / unopened / $501 / premium",
+          "semantic_passed": true,
+          "reference_passed": true,
+          "output_equivalent": true,
+          "generated_equivalent": true
+        },
+        {
+          "id": "case_9",
+          "name": "10 days / unopened / $500 / standard",
+          "semantic_passed": true,
+          "reference_passed": true,
+          "output_equivalent": true,
+          "generated_equivalent": true
+        },
+        {
+          "id": "case_10",
+          "name": "30 days / opened / $500 / premium",
+          "semantic_passed": true,
+          "reference_passed": true,
+          "output_equivalent": true,
+          "generated_equivalent": true
+        },
+        {
+          "id": "case_11",
+          "name": "29 days / opened / $501 / premium",
+          "semantic_passed": true,
+          "reference_passed": true,
+          "output_equivalent": true,
+          "generated_equivalent": true
+        },
+        {
+          "id": "case_12",
+          "name": "1 days / unopened / $0 / standard",
+          "semantic_passed": true,
+          "reference_passed": true,
+          "output_equivalent": true,
+          "generated_equivalent": true
+        },
+        {
+          "id": "case_13",
+          "name": "32 days / opened / $10 / premium",
+          "semantic_passed": true,
+          "reference_passed": true,
+          "output_equivalent": true,
+          "generated_equivalent": true
+        },
+        {
+          "id": "case_14",
+          "name": "5 days / opened / $100 / premium",
+          "semantic_passed": true,
+          "reference_passed": true,
+          "output_equivalent": true,
+          "generated_equivalent": true
+        }
+      ]
+    }
+  ],
+  "mutations": [
+    {
+      "task": "fizzbuzz",
+      "block": "fizzbuzz",
+      "mutation": "Remove divisibility-by-15 rule",
+      "mutation_detected": true,
+      "predicted_tests": [
+        "case_1",
+        "case_2",
+        "case_3",
+        "case_4",
+        "case_5",
+        "case_6"
+      ],
+      "actually_touched_tests": [
+        "case_1",
+        "case_2",
+        "case_3",
+        "case_4",
+        "case_5",
+        "case_6"
+      ],
+      "actually_touched_after": [
+        "case_1",
+        "case_2",
+        "case_3",
+        "case_4",
+        "case_5",
+        "case_6"
+      ],
+      "failing_tests": [
+        "case_4",
+        "case_6"
+      ],
+      "affected_tests_predicted": 6,
+      "affected_tests_actual": 6,
+      "regressions": 2,
+      "precision": 1,
+      "recall": 1,
+      "true_positives": 6
+    },
+    {
+      "task": "shipping_price",
+      "block": "heavy_parcel",
+      "mutation": "Heavy-parcel surcharge: 12 → 10",
+      "mutation_detected": true,
+      "predicted_tests": [
+        "case_1",
+        "case_2",
+        "case_3",
+        "case_4",
+        "case_5",
+        "case_6",
+        "case_7",
+        "case_8",
+        "case_9",
+        "case_10"
+      ],
+      "actually_touched_tests": [
+        "case_7",
+        "case_8",
+        "case_9"
+      ],
+      "actually_touched_after": [
+        "case_7",
+        "case_8",
+        "case_9"
+      ],
+      "failing_tests": [
+        "case_7",
+        "case_8",
+        "case_9"
+      ],
+      "affected_tests_predicted": 10,
+      "affected_tests_actual": 3,
+      "regressions": 3,
+      "precision": 0.3,
+      "recall": 1,
+      "true_positives": 3
+    },
+    {
+      "task": "access_control",
+      "block": "grant_access",
+      "mutation": "Grant full access to read-only viewers",
+      "mutation_detected": true,
+      "predicted_tests": [
+        "case_1",
+        "case_2",
+        "case_3",
+        "case_4",
+        "case_5",
+        "case_6",
+        "case_7",
+        "case_8",
+        "case_9",
+        "case_10"
+      ],
+      "actually_touched_tests": [
+        "case_1",
+        "case_2",
+        "case_4",
+        "case_6"
+      ],
+      "actually_touched_after": [
+        "case_1",
+        "case_2",
+        "case_4",
+        "case_6"
+      ],
+      "failing_tests": [
+        "case_6"
+      ],
+      "affected_tests_predicted": 10,
+      "affected_tests_actual": 4,
+      "regressions": 1,
+      "precision": 0.4,
+      "recall": 1,
+      "true_positives": 4
+    },
+    {
+      "task": "order_validation",
+      "block": "validate_order",
+      "mutation": "Remove payment requirement",
+      "mutation_detected": true,
+      "predicted_tests": [
+        "case_1",
+        "case_2",
+        "case_3",
+        "case_4",
+        "case_5",
+        "case_6",
+        "case_7",
+        "case_8"
+      ],
+      "actually_touched_tests": [
+        "case_1",
+        "case_2",
+        "case_3",
+        "case_4",
+        "case_5",
+        "case_6",
+        "case_7",
+        "case_8"
+      ],
+      "actually_touched_after": [
+        "case_1",
+        "case_2",
+        "case_3",
+        "case_4",
+        "case_5",
+        "case_6",
+        "case_7",
+        "case_8"
+      ],
+      "failing_tests": [
+        "case_4",
+        "case_5"
+      ],
+      "affected_tests_predicted": 8,
+      "affected_tests_actual": 8,
+      "regressions": 2,
+      "precision": 1,
+      "recall": 1,
+      "true_positives": 8
+    },
+    {
+      "task": "refund_eligibility",
+      "block": "inspect_refund",
+      "mutation": "Human-review threshold: 500 → 1000",
+      "mutation_detected": true,
+      "predicted_tests": [
+        "case_1",
+        "case_2",
+        "case_3",
+        "case_4",
+        "case_5",
+        "case_6",
+        "case_7",
+        "case_8",
+        "case_9",
+        "case_10",
+        "case_11",
+        "case_12",
+        "case_13",
+        "case_14"
+      ],
+      "actually_touched_tests": [
+        "case_3",
+        "case_4",
+        "case_5",
+        "case_6",
+        "case_7",
+        "case_8",
+        "case_9",
+        "case_10",
+        "case_11",
+        "case_12",
+        "case_14"
+      ],
+      "actually_touched_after": [
+        "case_3",
+        "case_4",
+        "case_5",
+        "case_6",
+        "case_7",
+        "case_8",
+        "case_9",
+        "case_10",
+        "case_11",
+        "case_12",
+        "case_14"
+      ],
+      "failing_tests": [
+        "case_8",
+        "case_11"
+      ],
+      "affected_tests_predicted": 14,
+      "affected_tests_actual": 11,
+      "regressions": 2,
+      "precision": 0.7857142857142857,
+      "recall": 1,
+      "true_positives": 11
+    }
+  ],
+  "roundtrips": [
+    {
+      "task": "fizzbuzz",
+      "text_ast_text_ast": true,
+      "visual_edit_text_ast": true
+    },
+    {
+      "task": "shipping_price",
+      "text_ast_text_ast": true,
+      "visual_edit_text_ast": true
+    },
+    {
+      "task": "access_control",
+      "text_ast_text_ast": true,
+      "visual_edit_text_ast": true
+    },
+    {
+      "task": "order_validation",
+      "text_ast_text_ast": true,
+      "visual_edit_text_ast": true
+    },
+    {
+      "task": "refund_eligibility",
+      "text_ast_text_ast": true,
+      "visual_edit_text_ast": true
+    }
+  ]
+}

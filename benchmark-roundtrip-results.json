@@ -1,0 +1,27 @@
+[
+  {
+    "task": "fizzbuzz",
+    "text_ast_text_ast": true,
+    "visual_edit_text_ast": true
+  },
+  {
+    "task": "shipping_price",
+    "text_ast_text_ast": true,
+    "visual_edit_text_ast": true
+  },
+  {
+    "task": "access_control",
+    "text_ast_text_ast": true,
+    "visual_edit_text_ast": true
+  },
+  {
+    "task": "order_validation",
+    "text_ast_text_ast": true,
+    "visual_edit_text_ast": true
+  },
+  {
+    "task": "refund_eligibility",
+    "text_ast_text_ast": true,
+    "visual_edit_text_ast": true
+  }
+]

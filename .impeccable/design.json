@@ -1,0 +1,563 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-09-13T03:13:39.197017+00:00",
+  "title": "Design System: Semantic Studio",
+  "extensions": {
+    "colorMeta": {
+      "accent": {
+        "role": "primary",
+        "displayName": "Workbench Indigo",
+        "tonalRamp": [
+          "oklch(15% 0.15 282)",
+          "oklch(27% 0.15 282)",
+          "oklch(38% 0.15 282)",
+          "oklch(50% 0.15 282)",
+          "oklch(61% 0.15 282)",
+          "oklch(73% 0.15 282)",
+          "oklch(84% 0.15 282)",
+          "oklch(95% 0.15 282)"
+        ]
+      },
+      "accent-hover": {
+        "role": "primary",
+        "displayName": "Deep Indigo",
+        "tonalRamp": [
+          "oklch(15% 0.14 282)",
+          "oklch(27% 0.14 282)",
+          "oklch(38% 0.14 282)",
+          "oklch(50% 0.14 282)",
+          "oklch(61% 0.14 282)",
+          "oklch(73% 0.14 282)",
+          "oklch(84% 0.14 282)",
+          "oklch(95% 0.14 282)"
+        ]
+      },
+      "selected-border": {
+        "role": "primary",
+        "displayName": "Selection Indigo",
+        "tonalRamp": [
+          "oklch(15% 0.13 285)",
+          "oklch(27% 0.13 285)",
+          "oklch(38% 0.13 285)",
+          "oklch(50% 0.13 285)",
+          "oklch(61% 0.13 285)",
+          "oklch(73% 0.13 285)",
+          "oklch(84% 0.13 285)",
+          "oklch(95% 0.13 285)"
+        ]
+      },
+      "selected-surface": {
+        "role": "neutral",
+        "displayName": "Pale Indigo",
+        "tonalRamp": [
+          "oklch(15% 0.025 285)",
+          "oklch(27% 0.025 285)",
+          "oklch(38% 0.025 285)",
+          "oklch(50% 0.025 285)",
+          "oklch(61% 0.025 285)",
+          "oklch(73% 0.025 285)",
+          "oklch(84% 0.025 285)",
+          "oklch(95% 0.025 285)"
+        ]
+      },
+      "selected-text": {
+        "role": "primary",
+        "displayName": "Indigo Ink",
+        "tonalRamp": [
+          "oklch(15% 0.14 285)",
+          "oklch(27% 0.14 285)",
+          "oklch(38% 0.14 285)",
+          "oklch(50% 0.14 285)",
+          "oklch(61% 0.14 285)",
+          "oklch(73% 0.14 285)",
+          "oklch(84% 0.14 285)",
+          "oklch(95% 0.14 285)"
+        ]
+      },
+      "canvas": {
+        "role": "neutral",
+        "displayName": "Cool Paper",
+        "tonalRamp": [
+          "oklch(15% 0.005 260)",
+          "oklch(27% 0.005 260)",
+          "oklch(38% 0.005 260)",
+          "oklch(50% 0.005 260)",
+          "oklch(61% 0.005 260)",
+          "oklch(73% 0.005 260)",
+          "oklch(84% 0.005 260)",
+          "oklch(95% 0.005 260)"
+        ]
+      },
+      "graph-canvas": {
+        "role": "neutral",
+        "displayName": "Graph Paper",
+        "tonalRamp": [
+          "oklch(15% 0.007 260)",
+          "oklch(27% 0.007 260)",
+          "oklch(38% 0.007 260)",
+          "oklch(50% 0.007 260)",
+          "oklch(61% 0.007 260)",
+          "oklch(73% 0.007 260)",
+          "oklch(84% 0.007 260)",
+          "oklch(95% 0.007 260)"
+        ]
+      },
+      "surface": {
+        "role": "neutral",
+        "displayName": "Tool White",
+        "tonalRamp": [
+          "oklch(15% 0 0)",
+          "oklch(27% 0 0)",
+          "oklch(38% 0 0)",
+          "oklch(50% 0 0)",
+          "oklch(61% 0 0)",
+          "oklch(73% 0 0)",
+          "oklch(84% 0 0)",
+          "oklch(95% 0 0)"
+        ]
+      },
+      "prompt-surface": {
+        "role": "neutral",
+        "displayName": "Prompt Paper",
+        "tonalRamp": [
+          "oklch(15% 0.004 285)",
+          "oklch(27% 0.004 285)",
+          "oklch(38% 0.004 285)",
+          "oklch(50% 0.004 285)",
+          "oklch(61% 0.004 285)",
+          "oklch(73% 0.004 285)",
+          "oklch(84% 0.004 285)",
+          "oklch(95% 0.004 285)"
+        ]
+      },
+      "graphite": {
+        "role": "neutral",
+        "displayName": "Graphite",
+        "tonalRamp": [
+          "oklch(15% 0.035 265)",
+          "oklch(27% 0.035 265)",
+          "oklch(38% 0.035 265)",
+          "oklch(50% 0.035 265)",
+          "oklch(61% 0.035 265)",
+          "oklch(73% 0.035 265)",
+          "oklch(84% 0.035 265)",
+          "oklch(95% 0.035 265)"
+        ]
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "Slate",
+        "tonalRamp": [
+          "oklch(15% 0.03 260)",
+          "oklch(27% 0.03 260)",
+          "oklch(38% 0.03 260)",
+          "oklch(50% 0.03 260)",
+          "oklch(61% 0.03 260)",
+          "oklch(73% 0.03 260)",
+          "oklch(84% 0.03 260)",
+          "oklch(95% 0.03 260)"
+        ]
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "tonalRamp": [
+          "oklch(15% 0.012 260)",
+          "oklch(27% 0.012 260)",
+          "oklch(38% 0.012 260)",
+          "oklch(50% 0.012 260)",
+          "oklch(61% 0.012 260)",
+          "oklch(73% 0.012 260)",
+          "oklch(84% 0.012 260)",
+          "oklch(95% 0.012 260)"
+        ]
+      },
+      "field-line": {
+        "role": "neutral",
+        "displayName": "Field Stroke",
+        "tonalRamp": [
+          "oklch(15% 0.015 260)",
+          "oklch(27% 0.015 260)",
+          "oklch(38% 0.015 260)",
+          "oklch(50% 0.015 260)",
+          "oklch(61% 0.015 260)",
+          "oklch(73% 0.015 260)",
+          "oklch(84% 0.015 260)",
+          "oklch(95% 0.015 260)"
+        ]
+      },
+      "good": {
+        "role": "semantic",
+        "displayName": "Success Green",
+        "tonalRamp": [
+          "oklch(15% 0.08 155)",
+          "oklch(27% 0.08 155)",
+          "oklch(38% 0.08 155)",
+          "oklch(50% 0.08 155)",
+          "oklch(61% 0.08 155)",
+          "oklch(73% 0.08 155)",
+          "oklch(84% 0.08 155)",
+          "oklch(95% 0.08 155)"
+        ]
+      },
+      "bad": {
+        "role": "semantic",
+        "displayName": "Failure Red",
+        "tonalRamp": [
+          "oklch(15% 0.13 22)",
+          "oklch(27% 0.13 22)",
+          "oklch(38% 0.13 22)",
+          "oklch(50% 0.13 22)",
+          "oklch(61% 0.13 22)",
+          "oklch(73% 0.13 22)",
+          "oklch(84% 0.13 22)",
+          "oklch(95% 0.13 22)"
+        ]
+      },
+      "app-accent": {
+        "role": "secondary",
+        "displayName": "Operate Green",
+        "tonalRamp": [
+          "oklch(15% 0.08 160)",
+          "oklch(27% 0.08 160)",
+          "oklch(38% 0.08 160)",
+          "oklch(50% 0.08 160)",
+          "oklch(61% 0.08 160)",
+          "oklch(73% 0.08 160)",
+          "oklch(84% 0.08 160)",
+          "oklch(95% 0.08 160)"
+        ]
+      },
+      "app-canvas": {
+        "role": "neutral",
+        "displayName": "Warm Paper",
+        "tonalRamp": [
+          "oklch(15% 0.008 120)",
+          "oklch(27% 0.008 120)",
+          "oklch(38% 0.008 120)",
+          "oklch(50% 0.008 120)",
+          "oklch(61% 0.008 120)",
+          "oklch(73% 0.008 120)",
+          "oklch(84% 0.008 120)",
+          "oklch(95% 0.008 120)"
+        ]
+      },
+      "app-ink": {
+        "role": "neutral",
+        "displayName": "Forest Ink",
+        "tonalRamp": [
+          "oklch(15% 0.025 165)",
+          "oklch(27% 0.025 165)",
+          "oklch(38% 0.025 165)",
+          "oklch(50% 0.025 165)",
+          "oklch(61% 0.025 165)",
+          "oklch(73% 0.025 165)",
+          "oklch(84% 0.025 165)",
+          "oklch(95% 0.025 165)"
+        ]
+      },
+      "app-muted": {
+        "role": "neutral",
+        "displayName": "Olive Slate",
+        "tonalRamp": [
+          "oklch(15% 0.03 130)",
+          "oklch(27% 0.03 130)",
+          "oklch(38% 0.03 130)",
+          "oklch(50% 0.03 130)",
+          "oklch(61% 0.03 130)",
+          "oklch(73% 0.03 130)",
+          "oklch(84% 0.03 130)",
+          "oklch(95% 0.03 130)"
+        ]
+      },
+      "app-description": {
+        "role": "neutral",
+        "displayName": "Description Sage",
+        "tonalRamp": [
+          "oklch(15% 0.025 150)",
+          "oklch(27% 0.025 150)",
+          "oklch(38% 0.025 150)",
+          "oklch(50% 0.025 150)",
+          "oklch(61% 0.025 150)",
+          "oklch(73% 0.025 150)",
+          "oklch(84% 0.025 150)",
+          "oklch(95% 0.025 150)"
+        ]
+      },
+      "app-panel-line": {
+        "role": "neutral",
+        "displayName": "App Panel Stroke",
+        "tonalRamp": [
+          "oklch(15% 0.015 130)",
+          "oklch(27% 0.015 130)",
+          "oklch(38% 0.015 130)",
+          "oklch(50% 0.015 130)",
+          "oklch(61% 0.015 130)",
+          "oklch(73% 0.015 130)",
+          "oklch(84% 0.015 130)",
+          "oklch(95% 0.015 130)"
+        ]
+      },
+      "app-field-line": {
+        "role": "neutral",
+        "displayName": "App Field Stroke",
+        "tonalRamp": [
+          "oklch(15% 0.02 135)",
+          "oklch(27% 0.02 135)",
+          "oklch(38% 0.02 135)",
+          "oklch(50% 0.02 135)",
+          "oklch(61% 0.02 135)",
+          "oklch(73% 0.02 135)",
+          "oklch(84% 0.02 135)",
+          "oklch(95% 0.02 135)"
+        ]
+      },
+      "app-focus": {
+        "role": "secondary",
+        "displayName": "Focus Sage",
+        "tonalRamp": [
+          "oklch(15% 0.06 155)",
+          "oklch(27% 0.06 155)",
+          "oklch(38% 0.06 155)",
+          "oklch(50% 0.06 155)",
+          "oklch(61% 0.06 155)",
+          "oklch(73% 0.06 155)",
+          "oklch(84% 0.06 155)",
+          "oklch(95% 0.06 155)"
+        ]
+      },
+      "app-soft-green": {
+        "role": "neutral",
+        "displayName": "Soft Green",
+        "tonalRamp": [
+          "oklch(15% 0.025 130)",
+          "oklch(27% 0.025 130)",
+          "oklch(38% 0.025 130)",
+          "oklch(50% 0.025 130)",
+          "oklch(61% 0.025 130)",
+          "oklch(73% 0.025 130)",
+          "oklch(84% 0.025 130)",
+          "oklch(95% 0.025 130)"
+        ]
+      },
+      "app-notice": {
+        "role": "semantic",
+        "displayName": "Synthetic Parchment",
+        "tonalRamp": [
+          "oklch(15% 0.035 85)",
+          "oklch(27% 0.035 85)",
+          "oklch(38% 0.035 85)",
+          "oklch(50% 0.035 85)",
+          "oklch(61% 0.035 85)",
+          "oklch(73% 0.035 85)",
+          "oklch(84% 0.035 85)",
+          "oklch(95% 0.035 85)"
+        ]
+      },
+      "app-notice-ink": {
+        "role": "semantic",
+        "displayName": "Notice Ink",
+        "tonalRamp": [
+          "oklch(15% 0.06 80)",
+          "oklch(27% 0.06 80)",
+          "oklch(38% 0.06 80)",
+          "oklch(50% 0.06 80)",
+          "oklch(61% 0.06 80)",
+          "oklch(73% 0.06 80)",
+          "oklch(84% 0.06 80)",
+          "oklch(95% 0.06 80)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "title": {
+        "displayName": "Workflow title",
+        "purpose": "Editable workflow heading."
+      },
+      "body": {
+        "displayName": "Interface body",
+        "purpose": "Readable interface copy and controls."
+      },
+      "label": {
+        "displayName": "Field label",
+        "purpose": "Compact field identification."
+      },
+      "code": {
+        "displayName": "Contracts and JSON",
+        "purpose": "Structured contracts and data."
+      }
+    },
+    "shadows": [],
+    "motion": [
+      {
+        "name": "control-state",
+        "value": "background 0.15s, border-color 0.15s",
+        "purpose": "Ordinary button state changes."
+      },
+      {
+        "name": "execution-spinner",
+        "value": "studio-spin 1s linear infinite",
+        "purpose": "Running state only; removed for reduced motion."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "wide",
+        "value": "1600px"
+      },
+      {
+        "name": "compact-desktop",
+        "value": "1120px"
+      },
+      {
+        "name": "stack-inspector",
+        "value": "900px"
+      },
+      {
+        "name": "mobile",
+        "value": "620px"
+      },
+      {
+        "name": "app-mobile",
+        "value": "720px"
+      }
+    ],
+    "appInterface": {
+      "sourceFiles": [
+        "src/workspace/app-interface.css",
+        "src/workspace/WorkflowApp.tsx",
+        "src/workspace/InterfaceStudio.tsx"
+      ],
+      "scope": "Quiet green Operate extension; incumbent purple workbench retained.",
+      "focus": "3px solid #6e997f; outline-offset: 3px",
+      "completion": "Focus the results region and announce readiness through a polite live status.",
+      "layout": "Standalone: max-width 1180px, 1:1.15 columns, 24px gap; stacked at 720px. Embedded: stacked, equal columns from 1600px.",
+      "review": {
+        "status": "Pass",
+        "resolved": [
+          "Small-text contrast",
+          "Completion keyboard focus and live announcement"
+        ],
+        "provenance": "Closed review reported in implementation handoff."
+      },
+      "process": "Code-led extension; no image composition or new visual-world tournament."
+    }
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Primary save or run action.",
+      "html": "<button class=\"ds-primary\">Save connection</button>",
+      "css": ".ds-primary{font:13px \"Avenir Next\",-apple-system,BlinkMacSystemFont,\"Segoe UI\",sans-serif;padding:8px 11px;border-radius:6px;cursor:pointer;transition:background .15s,border-color .15s;background:var(--accent,#5753b8);border:1px solid var(--accent,#5753b8);color:white}.ds-primary:hover{background:#474399}.ds-primary:focus-visible{outline:2px solid var(--accent,#5753b8);outline-offset:3px;}.ds-primary:disabled{opacity:.6;cursor:wait}"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Supporting workspace action.",
+      "html": "<button class=\"ds-secondary\">Focus block</button>",
+      "css": ".ds-secondary{font:13px \"Avenir Next\",-apple-system,BlinkMacSystemFont,\"Segoe UI\",sans-serif;padding:8px 11px;border-radius:6px;cursor:pointer;transition:background .15s,border-color .15s;background:white;border:1px solid var(--line,#e1e5ec);color:#455067}.ds-secondary:hover{background:#f0f2f7;border-color:#c4cbd7}.ds-secondary:focus-visible{outline:2px solid var(--accent,#5753b8);outline-offset:3px;}"
+    },
+    {
+      "name": "Text Button",
+      "kind": "button",
+      "refersTo": "button-text",
+      "description": "Low-emphasis update action.",
+      "html": "<button class=\"ds-text\">Update output contract</button>",
+      "css": ".ds-text{font:13px \"Avenir Next\",-apple-system,BlinkMacSystemFont,\"Segoe UI\",sans-serif;padding:8px 11px;border-radius:6px;cursor:pointer;transition:background .15s,border-color .15s;padding:5px 0;border:0;background:white;color:#455067}.ds-text:hover{background:#f0f2f7}.ds-text:focus-visible{outline:2px solid var(--accent,#5753b8);outline-offset:3px;}"
+    },
+    {
+      "name": "Labeled Field",
+      "kind": "input",
+      "refersTo": "field",
+      "description": "Readable named-operation field.",
+      "html": "<label class=\"ds-label\">Name<input class=\"ds-input\" value=\"Search knowledge\" /></label>",
+      "css": ".ds-label{display:flex;flex-direction:column;gap:7px;font:12px \"Avenir Next\",sans-serif;color:#566075}.ds-input{padding:8px 10px;background:white;color:#293245;border:1px solid #d8dde7;border-radius:5px;font:13px \"Avenir Next\",sans-serif}.ds-input:focus-visible{outline:2px solid var(--accent,#5753b8);outline-offset:3px;}"
+    },
+    {
+      "name": "Workspace Navigation",
+      "kind": "nav",
+      "refersTo": "navigation-active",
+      "description": "Flat tabs with a selected underline.",
+      "html": "<nav class=\"ds-nav\" aria-label=\"Workspace\"><button class=\"ds-active\">Workspace</button><button>Connections</button><button>Runs</button></nav>",
+      "css": ".ds-nav{display:flex;gap:4px}.ds-nav button{font:13px \"Avenir Next\",-apple-system,BlinkMacSystemFont,\"Segoe UI\",sans-serif;padding:8px 11px;border-radius:6px;cursor:pointer;transition:background .15s,border-color .15s;font-size:12px;border:0;border-radius:0;border-bottom:2px solid transparent;background:transparent;color:#455067}.ds-nav button.ds-active{color:var(--accent,#5753b8);border-bottom-color:var(--accent,#5753b8)}.ds-nav button:hover{background:#f0f2f7}.ds-nav button:focus-visible{outline:2px solid var(--accent,#5753b8);outline-offset:3px;}"
+    },
+    {
+      "name": "Version Chip",
+      "kind": "chip",
+      "refersTo": "version-chip",
+      "description": "Small factual version metadata.",
+      "html": "<span class=\"ds-version\">v2</span>",
+      "css": ".ds-version{display:inline-block;color:var(--muted,#677285);border:1px solid var(--line,#e1e5ec);padding:2px 5px;border-radius:4px;font:10px \"Avenir Next\",sans-serif}"
+    },
+    {
+      "name": "Connection Container",
+      "kind": "card",
+      "refersTo": "connection-card",
+      "description": "Flat form surface for one named operation.",
+      "html": "<section class=\"ds-connection\"><h2>Search knowledge</h2><p>Configure one named operation.</p></section>",
+      "css": ".ds-connection{background:white;padding:25px;border:1px solid var(--line,#e1e5ec);border-radius:9px;color:#293245;font:13px \"Avenir Next\",sans-serif}.ds-connection h2{font-size:19px}.ds-connection p{color:var(--muted,#677285);line-height:1.65}"
+    },
+    {
+      "name": "Selected Workflow Node",
+      "kind": "custom",
+      "refersTo": "workflow-node",
+      "description": "Readable graph node with explicit named ports.",
+      "html": "<article class=\"ds-node\" tabindex=\"0\"><div class=\"ds-kind\">Model</div><strong>Research agent</strong><p>Turn connected knowledge into an answer.</p><div class=\"ds-ports\"><span>\u25cb question</span><span>answer \u25cb</span></div><footer>1 tools \u00b7 3 turns max</footer></article>",
+      "css": ".ds-node{width:222px;padding:13px 14px 0;background:white;color:#293245;border:1px solid #675bbc;outline:1px solid #675bbc;border-radius:9px;font-family:\"Avenir Next\",sans-serif}.ds-kind{font-size:9px;text-transform:uppercase;letter-spacing:.05em;color:#6b58a5;margin-bottom:9px}.ds-node strong{font-size:13px;font-weight:600}.ds-node p{font-size:10px;color:var(--muted,#677285);line-height:1.55;margin:7px 0 12px}.ds-ports{display:flex;justify-content:space-between;font-size:9px;color:#69758a;padding-bottom:9px}.ds-node footer{margin:0 -14px;border-top:1px solid #edf0f5;padding:8px 14px;font-size:9px;color:var(--muted,#677285)}.ds-node:focus-visible{outline:2px solid var(--accent,#5753b8);outline-offset:3px;}"
+    },
+    {
+      "name": "App Primary Action",
+      "kind": "button",
+      "refersTo": "app-button-primary",
+      "description": "Green run or linked-workflow action within the App surface.",
+      "html": "<button class=\"ds-app-primary\">Prepare results</button>",
+      "css": ".ds-app-primary{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:38px;border:1px solid #245b45;border-radius:6px;padding:8px 12px;background:#245b45;color:white;font:13px \"Avenir Next\",-apple-system,BlinkMacSystemFont,\"Segoe UI\",sans-serif;cursor:pointer}.ds-app-primary:hover{background:#245b45}.ds-app-primary:focus-visible{outline:3px solid #6e997f;outline-offset:3px}.ds-app-primary:disabled{opacity:.5;cursor:wait}"
+    },
+    {
+      "name": "App Results Checklist",
+      "kind": "custom",
+      "refersTo": "app-results",
+      "description": "Flat results panel with browser-local checkboxes and an explicit synchronization caveat.",
+      "html": "<section class=\"ds-app-results\" tabindex=\"-1\" aria-label=\"Application results\"><h2>Your results</h2><h3>Tasks</h3><label><input type=\"checkbox\"><span><strong>Review the project brief</strong><small>Owner: Alex \u00b7 Due: Friday</small></span></label><p>Checklist progress is saved in this browser. External task completion is not synced.</p></section>",
+      "css": ".ds-app-results{padding:25px;background:#fff;border:1px solid #d8dfd6;border-radius:10px;color:#24342f;font-family:\"Avenir Next\",-apple-system,BlinkMacSystemFont,\"Segoe UI\",sans-serif}.ds-app-results h2{font-size:17px;line-height:1.4;margin:0 0 22px;letter-spacing:-.2px}.ds-app-results h3{font-size:11px;text-transform:uppercase;letter-spacing:1px;color:#56644f;margin:0 0 15px}.ds-app-results label{display:flex;align-items:flex-start;gap:12px;padding:15px 0;border-bottom:1px solid #e9ece6;cursor:pointer}.ds-app-results input{width:18px;height:18px;accent-color:#245b45;flex-shrink:0}.ds-app-results strong{display:block;font-size:13px;line-height:1.6;font-weight:500}.ds-app-results small,.ds-app-results p{display:block;color:#56644f;font-size:11px;line-height:1.6}.ds-app-results small{margin-top:5px}.ds-app-results input:checked+span strong{text-decoration:line-through;color:#56644f}.ds-app-results:focus-visible,.ds-app-results input:focus-visible{outline:3px solid #6e997f;outline-offset:3px}"
+    }
+  ],
+  "narrative": {
+    "northStar": "Light laboratory workbench",
+    "overview": "A restrained technical editor uses pale neutral canvas, white tooling surfaces, graphite type, indigo selection, and quiet categorical colors. Graph geometry is the primary visual material. Borders group the interface, and decorative imagery has no role in this established editor world.\n\nThe workspace extension keeps this identity while composing a prompt builder, editable workflow graph, live output, and block inspector around one workflow manifest. Technical details remain readable and close to the controls they explain. The engineering editor retains its library, graph, inspector, and evaluation/trace areas; progressive disclosure through System, Blocks, and Contract remains specific to that editor.\n\nThe App interface extends this world into a quiet green Operate surface. It inherits Avenir typography and flat bordered tooling, while shifting attention to schema-driven forms and usable result components. The purple workbench remains the editing identity; green is scoped to the application and its interface controls. This is a code-led extension of the incumbent system, with no new image composition or identity tournament.",
+    "keyCharacteristics": [
+      "Pale canvas and flat white tools with thin dividing lines.",
+      "Graphite text, restrained indigo selection, and quiet semantic status colors.",
+      "Compact sans-serif controls with monospace contracts and output data.",
+      "Explicit execution mode, named operations, and inspectable event history.",
+      "Quiet green application forms with useful results and visible synthetic-data boundaries."
+    ],
+    "rules": [
+      {
+        "name": "The Readable Selection Rule",
+        "body": "Selection adds a border or pale surface while retaining dark readable text. Graph node titles and form values use Graphite; muted text remains Slate. Preserve the corrected contrast instead of inheriting the engineering editor's selection treatment into workspace nodes.",
+        "section": "colors"
+      }
+    ],
+    "dos": [
+      "**Do** preserve the light laboratory workbench, flat tooling surfaces, and graph-led visual material.",
+      "**Do** keep dark text readable in selected nodes, fields, and connection rows.",
+      "**Do** expose prompt, flow, output, and inspector as connected editing surfaces.",
+      "**Do** retain mobile orchestration, mode controls, and access to graph navigation.",
+      "**Do** label demo fixtures, live actions, setup status, and historical runs where users act or inspect results.",
+      "**Do** use named connection operations, visible ports, and explicit execution bounds.",
+      "**Do** scope Operate Green to the App surface while preserving the purple editing workbench.",
+      "**Do** retain the synthetic notice, calendar and checklist caveats, results focus, and polite completion announcement."
+    ],
+    "donts": [
+      "**Don't** add decorative imagery, dramatic shadows, or a replacement brand palette to this editor.",
+      "**Don't** imply successful external execution from fixture output or configuration alone.",
+      "**Don't** hide execution state solely in color or motion.",
+      "**Don't** force desktop columns onto mobile or hide essential orchestration controls to fit them.",
+      "**Don't** describe bounded schema/widget mapping as arbitrary UI generation or local downloads and checklists as external integrations."
+    ]
+  }
+}

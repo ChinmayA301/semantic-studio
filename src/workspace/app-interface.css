@@ -1,0 +1,545 @@
+.workflow-app {
+  color: #24342f;
+  background: #f7f8f5;
+  min-height: 100vh;
+  font-family: inherit;
+}
+.workflow-app button,
+.interface-studio button,
+.interface-toolbar a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 38px;
+  border: 1px solid #cdd5cf;
+  border-radius: 6px;
+  padding: 8px 12px;
+  background: white;
+  color: #24342f;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  text-decoration: none;
+}
+.workflow-app button.primary,
+.interface-studio button.primary {
+  background: #245b45;
+  color: white;
+  border-color: #245b45;
+}
+.workflow-app button:disabled {
+  opacity: 0.5;
+  cursor: wait;
+}
+.workflow-app :focus-visible,
+.interface-studio :focus-visible {
+  outline: 3px solid #6e997f;
+  outline-offset: 3px;
+}
+.generated-app-nav {
+  height: 66px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid #d9dfd8;
+  padding: 0 5%;
+  background: white;
+  gap: 15px;
+}
+.generated-app-nav a {
+  color: #245b45;
+  display: flex;
+  align-items: center;
+  text-decoration: none;
+  font-weight: 600;
+}
+.generated-app-nav > span {
+  font-size: 12px;
+  color: #64736a;
+}
+.generated-app-body {
+  max-width: 1180px;
+  margin: auto;
+  padding: 42px 28px;
+}
+.generated-app-title {
+  display: flex;
+  align-items: flex-start;
+  gap: 18px;
+  margin-bottom: 26px;
+}
+.generated-app-title h1 {
+  font-size: 32px;
+  line-height: 1.2;
+  letter-spacing: -1px;
+  margin: 0 0 10px;
+  font-weight: 600;
+}
+.generated-app-title p {
+  font-size: 15px;
+  line-height: 1.6;
+  max-width: 710px;
+  color: #5d6d63;
+  margin: 0;
+}
+.app-symbol {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  flex-shrink: 0;
+  border: 1px solid #bfd0c0;
+  background: #eaf0e6;
+  border-radius: 12px;
+  color: #396346;
+}
+.app-mode-notice {
+  display: flex;
+  gap: 9px;
+  align-items: baseline;
+  padding: 12px 15px;
+  margin-bottom: 24px;
+  background: #f3eddf;
+  border: 1px solid #e0d4b8;
+  border-radius: 6px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: #66502a;
+}
+.app-mode-notice strong {
+  white-space: nowrap;
+}
+.app-mode-dot {
+  height: 6px;
+  width: 6px;
+  border-radius: 50%;
+  background: #8f6d32;
+  flex-shrink: 0;
+  align-self: center;
+}
+.generated-app-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  gap: 24px;
+  align-items: start;
+}
+.generated-app-columns > form,
+.app-results {
+  padding: 25px;
+  background: #fff;
+  border: 1px solid #d8dfd6;
+  border-radius: 10px;
+  min-width: 0;
+}
+.generated-app-columns h2 {
+  font-size: 17px;
+  line-height: 1.4;
+  margin: 0 0 22px;
+  letter-spacing: -0.2px;
+}
+.app-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 19px;
+  font-size: 13px;
+  font-weight: 500;
+}
+.app-field > span {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+.app-field small {
+  font-size: 10px;
+  font-weight: 400;
+  color: #56644f;
+}
+.workflow-app input:not([type="checkbox"]),
+.workflow-app textarea,
+.workflow-app select,
+.interface-config input,
+.interface-config textarea,
+.interface-config select {
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid #cbd4c9;
+  border-radius: 5px;
+  background: #fff;
+  color: #24342f;
+  padding: 10px;
+  font: inherit;
+  line-height: 1.5;
+}
+.workflow-app textarea {
+  resize: vertical;
+  font-size: 13px;
+  min-height: 112px;
+}
+.app-field p {
+  font-weight: 400;
+  color: #637366;
+  font-size: 11px;
+  margin: 0;
+  line-height: 1.6;
+}
+.app-submit-row {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 15px;
+  margin-top: 26px;
+}
+.app-submit-row label {
+  font-size: 11px;
+  display: grid;
+  gap: 6px;
+}
+.app-submit-row select {
+  padding: 7px;
+  min-width: 88px;
+}
+.app-results-title {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+}
+.app-results-title > span {
+  color: #326848;
+  font-size: 12px;
+  display: flex;
+  gap: 5px;
+  align-items: baseline;
+}
+.app-result-outline > div {
+  display: flex;
+  gap: 14px;
+  padding: 17px 0;
+  border-top: 1px solid #e5e9e1;
+  color: #54705b;
+}
+.app-result-outline strong {
+  font-size: 13px;
+  color: #344b3b;
+}
+.app-result-outline p {
+  font-size: 12px;
+  line-height: 1.5;
+  color: #56644f;
+  margin: 5px 0;
+}
+.app-output-section {
+  border-top: 1px solid #e4e8e1;
+  padding: 18px 0;
+}
+.app-output-section h3 {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: #56644f;
+  margin: 0 0 15px;
+}
+.app-text-output {
+  font-size: 14px;
+  line-height: 1.7;
+  margin: 0;
+  white-space: pre-wrap;
+}
+.meeting-output {
+  display: flex;
+  gap: 15px;
+}
+.meeting-date {
+  align-self: flex-start;
+  min-width: 53px;
+  border: 1px solid #ced8c9;
+  border-radius: 7px;
+  text-align: center;
+  overflow: hidden;
+}
+.meeting-date strong {
+  display: block;
+  font-size: 25px;
+  font-weight: 500;
+  padding: 5px;
+}
+.meeting-date span {
+  display: block;
+  background: #eaf0e6;
+  font-size: 11px;
+  padding: 4px;
+}
+.meeting-output h4 {
+  font-size: 16px;
+  margin: 0 0 8px;
+}
+.meeting-output p {
+  font-size: 12px;
+  line-height: 1.7;
+  margin: 5px 0 12px;
+}
+.meeting-output small {
+  display: block;
+  font-size: 10px;
+  line-height: 1.5;
+  color: #56644f;
+  margin: 9px 0;
+}
+.app-task-list > label {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 15px 0;
+  border-bottom: 1px solid #e9ece6;
+  cursor: pointer;
+}
+.app-task-list input {
+  width: 18px;
+  height: 18px;
+  accent-color: #245b45;
+  flex-shrink: 0;
+}
+.app-task-list strong {
+  display: block;
+  font-size: 13px;
+  line-height: 1.6;
+  font-weight: 500;
+}
+.app-task-list small {
+  display: block;
+  color: #56644f;
+  font-size: 11px;
+  margin-top: 5px;
+}
+.app-task-list > p {
+  color: #56644f;
+  font-size: 11px;
+  line-height: 1.6;
+}
+.task-done strong {
+  text-decoration: line-through;
+  color: #56644f;
+}
+.workflow-app pre {
+  font-size: 11px;
+  line-height: 1.7;
+  background: #f4f6f0;
+  padding: 12px;
+  overflow: auto;
+  max-height: 260px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.app-data-table {
+  overflow: auto;
+}
+.app-data-table table {
+  border-collapse: collapse;
+  font-size: 12px;
+}
+.app-data-table td,
+.app-data-table th {
+  text-align: left;
+  padding: 9px;
+  border-bottom: 1px solid #e4e8df;
+}
+.app-metric {
+  font-size: 40px;
+  margin: 0;
+}
+.workflow-app .followup-button {
+  width: 100%;
+  justify-content: space-between;
+  margin-top: 6px;
+}
+.workflow-app .app-download {
+  margin-top: 16px;
+  background: none;
+  border: none;
+  padding-left: 0;
+  font-size: 11px;
+}
+.app-error {
+  color: #9d342e;
+  font-size: 12px;
+  line-height: 1.6;
+  background: #fff0ed;
+  padding: 10px;
+  overflow-wrap: anywhere;
+}
+.app-trace {
+  margin-top: 22px;
+  border: 1px solid #d8dfd1;
+  border-radius: 6px;
+  font-size: 12px;
+  background: #fff;
+}
+.app-trace summary {
+  padding: 16px;
+  cursor: pointer;
+}
+.app-trace ol {
+  list-style: none;
+  padding: 0 18px;
+  max-height: 280px;
+  overflow: auto;
+}
+.app-trace li {
+  display: flex;
+  gap: 16px;
+  line-height: 1.7;
+  padding: 7px 0;
+  border-top: 1px solid #e9ece4;
+}
+.app-trace time {
+  color: #56644f;
+  min-width: 43px;
+  font-variant-numeric: tabular-nums;
+}
+.generated-app-footer {
+  font-size: 11px;
+  color: #56644f;
+  margin-top: 26px;
+  text-align: center;
+}
+.embedded-app {
+  min-height: 0;
+}
+.embedded-app .generated-app-body {
+  padding: 25px;
+}
+.embedded-app .generated-app-columns {
+  grid-template-columns: 1fr;
+}
+.embedded-app .generated-app-title h1 {
+  font-size: 25px;
+}
+.interface-studio {
+  height: 100%;
+  overflow: auto;
+}
+.interface-toolbar {
+  padding: 15px 20px;
+  border-bottom: 1px solid #d9dfd4;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: center;
+  background: white;
+}
+.interface-toolbar strong {
+  font-size: 14px;
+}
+.interface-toolbar p {
+  font-size: 11px;
+  color: #56644f;
+  margin: 5px 0;
+}
+.interface-toolbar > div:last-child {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.interface-config {
+  padding: 25px;
+  max-width: 850px;
+}
+.interface-config > label {
+  display: grid;
+  gap: 8px;
+  font-size: 12px;
+  margin-bottom: 20px;
+}
+.interface-config h2 {
+  font-size: 20px;
+}
+.interface-config h3 {
+  font-size: 14px;
+  margin-top: 28px;
+}
+.interface-binding {
+  display: grid;
+  grid-template-columns: 1fr 1.5fr 1fr;
+  gap: 12px;
+  align-items: center;
+  margin-bottom: 13px;
+}
+.interface-binding code {
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+.interface-binding label {
+  font-size: 10px;
+  display: grid;
+  gap: 5px;
+}
+.interface-binding > span {
+  font-size: 11px;
+}
+.interface-config > p {
+  font-size: 12px;
+  line-height: 1.6;
+  color: #56644f;
+}
+.proposal-import {
+  font-size: 12px;
+  margin: 16px 0;
+}
+.proposal-import summary {
+  cursor: pointer;
+  padding: 8px 0;
+}
+.proposal-import textarea {
+  width: 100%;
+  min-height: 120px;
+  font-size: 11px;
+  margin: 8px 0;
+}
+.proposal-import p {
+  line-height: 1.6;
+  color: #6c776b;
+}
+@media (min-width: 1600px) {
+  .embedded-app .generated-app-columns {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media (max-width: 720px) {
+  .generated-app-body {
+    padding: 25px 16px;
+  }
+  .generated-app-title h1 {
+    font-size: 26px;
+  }
+  .generated-app-columns {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+  .generated-app-nav > span {
+    display: none;
+  }
+  .generated-app-nav {
+    padding: 0 16px;
+  }
+  .app-mode-notice {
+    flex-wrap: wrap;
+  }
+  .app-mode-notice > span:last-child {
+    flex-basis: 100%;
+  }
+  .generated-app-columns > form,
+  .app-results {
+    padding: 20px;
+  }
+  .interface-toolbar {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .interface-binding {
+    grid-template-columns: 1fr;
+  }
+  .app-submit-row {
+    flex-wrap: wrap;
+  }
+}

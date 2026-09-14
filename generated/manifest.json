@@ -1,0 +1,7 @@
+{
+  "generated/fizzbuzz.ts": "2b5ce211bc30f372b9ad4097935398078acd6a2811ccc95f9a10a31b853bd2e9",
+  "generated/shipping_price.ts": "d8b31204057ad5d29fb6864de00f01d4e075c02929eda98700e9917ef3e1f974",
+  "generated/access_control.ts": "00b9615700b50ebd3c63bb1c91f1a87e28bd648301b0ff14a17d596beb53de9f",
+  "generated/order_validation.ts": "c3254db2d8b13fe5df810367fb9636b5e68d0ba205a73eb545a9fc4f96341174",
+  "generated/refund_eligibility.ts": "244e7b4af9a324028e87438d3cec678733c992e99fbeae717b6a2fc0bc7b7f8f"
+}

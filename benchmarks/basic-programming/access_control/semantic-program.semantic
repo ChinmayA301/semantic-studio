@@ -1,0 +1,91 @@
+PROGRAM access_control
+NAME "Access Control"
+DESCRIPTION "An executable semantic program with a shared reference fixture."
+VERSION 1
+SCHEMA 1.0
+INPUT {"role":{"type":"Enum","values":["admin","editor","viewer","guest"]},"resource":{"type":"Enum","values":["article","settings"]},"account_active":{"type":"Boolean"}}
+OUTPUT {"result":[{"block":"grant_access","output":"result"},{"block":"deny_access","output":"result"}]}
+CONSTRAINTS ["active_account"]
+TESTS [{"id":"case_1","name":"admin / article / active","input":{"role":"admin","resource":"article","account_active":true},"expect":{"result":"allow"}},{"id":"case_2","name":"admin / settings / active","input":{"role":"admin","resource":"settings","account_active":true},"expect":{"result":"allow"}},{"id":"case_3","name":"admin / article / inactive","input":{"role":"admin","resource":"article","account_active":false},"expect":{"result":"deny"}},{"id":"case_4","name":"editor / article / active","input":{"role":"editor","resource":"article","account_active":true},"expect":{"result":"allow"}},{"id":"case_5","name":"editor / settings / active","input":{"role":"editor","resource":"settings","account_active":true},"expect":{"result":"deny"}},{"id":"case_6","name":"viewer / article / active","input":{"role":"viewer","resource":"article","account_active":true},"expect":{"result":"read_only"}},{"id":"case_7","name":"viewer / settings / active","input":{"role":"viewer","resource":"settings","account_active":true},"expect":{"result":"deny"}},{"id":"case_8","name":"guest / article / active","input":{"role":"guest","resource":"article","account_active":true},"expect":{"result":"deny"}},{"id":"case_9","name":"editor / article / inactive","input":{"role":"editor","resource":"article","account_active":false},"expect":{"result":"deny"}},{"id":"case_10","name":"viewer / article / inactive","input":{"role":"viewer","resource":"article","account_active":false},"expect":{"result":"deny"}}]
+
+DECISION access_policy
+NAME "Access Policy"
+VERSION 1
+GROUP "Compute"
+INTENT "Access policy using explicit, inspectable rules."
+INPUT
+  role: "admin" | "editor" | "viewer" | "guest"
+  resource: "article" | "settings"
+  account_active: Boolean
+OUTPUT
+  permission: "allow" | "read_only" | "deny"
+BIND {"role":"role","resource":"resource","account_active":"account_active"}
+MUST []
+EXAMPLES []
+TESTS []
+POSITION {"x":180,"y":90}
+DECIDE permission
+WHEN !account_active THEN "deny"
+WHEN role == "admin" THEN "allow"
+WHEN role == "editor" && resource == "article" THEN "allow"
+WHEN role == "viewer" && resource == "article" THEN "read_only"
+OTHERWISE "deny"
+END
+
+FUNCTION grant_access
+NAME "Grant Access"
+VERSION 1
+GROUP "Compute"
+INTENT "Grant access using explicit, inspectable rules."
+INPUT
+  permission: "allow" | "read_only" | "deny"
+  account_active: Boolean
+OUTPUT
+  result: "allow" | "read_only" | "deny"
+BIND {"account_active":"account_active"}
+MUST ["active_account"]
+EXAMPLES []
+TESTS []
+ONLY WHEN permission != "deny"
+POSITION {"x":470,"y":90}
+LET result = permission
+END
+
+FUNCTION deny_access
+NAME "Deny Access"
+VERSION 1
+GROUP "Compute"
+INTENT "Deny access using explicit, inspectable rules."
+INPUT
+  permission: "allow" | "read_only" | "deny"
+OUTPUT
+  result: "allow" | "read_only" | "deny"
+BIND {}
+MUST []
+EXAMPLES []
+TESTS []
+ONLY WHEN permission == "deny"
+POSITION {"x":180,"y":300}
+LET result = permission
+END
+
+CONSTRAINT active_account
+NAME "Active Account"
+VERSION 1
+GROUP "Invariants"
+INTENT "Active account using explicit, inspectable rules."
+INPUT
+  account_active: Boolean
+OUTPUT
+BIND {}
+MUST []
+EXAMPLES []
+TESTS []
+POSITION {"x":470,"y":300}
+ASSERT account_active
+MESSAGE "Only active accounts may receive access."
+APPLIES TO ["grant_access"]
+END
+
+CONNECT access_policy_permission_to_grant_access_permission access_policy.permission -> grant_access.permission
+CONNECT access_policy_permission_to_deny_access_permission access_policy.permission -> deny_access.permission

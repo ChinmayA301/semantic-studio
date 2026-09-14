@@ -1,0 +1,122 @@
+[
+  {
+    "id": "case_1",
+    "name": "admin / article / active",
+    "input": {
+      "role": "admin",
+      "resource": "article",
+      "account_active": true
+    },
+    "expect": {
+      "result": "allow"
+    }
+  },
+  {
+    "id": "case_2",
+    "name": "admin / settings / active",
+    "input": {
+      "role": "admin",
+      "resource": "settings",
+      "account_active": true
+    },
+    "expect": {
+      "result": "allow"
+    }
+  },
+  {
+    "id": "case_3",
+    "name": "admin / article / inactive",
+    "input": {
+      "role": "admin",
+      "resource": "article",
+      "account_active": false
+    },
+    "expect": {
+      "result": "deny"
+    }
+  },
+  {
+    "id": "case_4",
+    "name": "editor / article / active",
+    "input": {
+      "role": "editor",
+      "resource": "article",
+      "account_active": true
+    },
+    "expect": {
+      "result": "allow"
+    }
+  },
+  {
+    "id": "case_5",
+    "name": "editor / settings / active",
+    "input": {
+      "role": "editor",
+      "resource": "settings",
+      "account_active": true
+    },
+    "expect": {
+      "result": "deny"
+    }
+  },
+  {
+    "id": "case_6",
+    "name": "viewer / article / active",
+    "input": {
+      "role": "viewer",
+      "resource": "article",
+      "account_active": true
+    },
+    "expect": {
+      "result": "read_only"
+    }
+  },
+  {
+    "id": "case_7",
+    "name": "viewer / settings / active",
+    "input": {
+      "role": "viewer",
+      "resource": "settings",
+      "account_active": true
+    },
+    "expect": {
+      "result": "deny"
+    }
+  },
+  {
+    "id": "case_8",
+    "name": "guest / article / active",
+    "input": {
+      "role": "guest",
+      "resource": "article",
+      "account_active": true
+    },
+    "expect": {
+      "result": "deny"
+    }
+  },
+  {
+    "id": "case_9",
+    "name": "editor / article / inactive",
+    "input": {
+      "role": "editor",
+      "resource": "article",
+      "account_active": false
+    },
+    "expect": {
+      "result": "deny"
+    }
+  },
+  {
+    "id": "case_10",
+    "name": "viewer / article / inactive",
+    "input": {
+      "role": "viewer",
+      "resource": "article",
+      "account_active": false
+    },
+    "expect": {
+      "result": "deny"
+    }
+  }
+]

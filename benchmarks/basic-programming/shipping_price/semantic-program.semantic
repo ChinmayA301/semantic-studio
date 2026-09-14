@@ -1,0 +1,87 @@
+PROGRAM shipping_price
+NAME "Shipping Price"
+DESCRIPTION "An executable semantic program with a shared reference fixture."
+VERSION 1
+SCHEMA 1.0
+INPUT {"weight":{"type":"Number"},"country":{"type":"Text"},"priority":{"type":"Boolean"}}
+OUTPUT {"result":[{"block":"heavy_parcel","output":"result"},{"block":"standard_parcel","output":"result"}]}
+CONSTRAINTS []
+TESTS [{"id":"case_1","name":"1 kg / US / standard","input":{"weight":1,"country":"US","priority":false},"expect":{"result":2}},{"id":"case_2","name":"1 kg / GB / standard","input":{"weight":1,"country":"GB","priority":false},"expect":{"result":17}},{"id":"case_3","name":"1 kg / US / priority","input":{"weight":1,"country":"US","priority":true},"expect":{"result":12}},{"id":"case_4","name":"2 kg / GB / priority","input":{"weight":2,"country":"GB","priority":true},"expect":{"result":29}},{"id":"case_5","name":"20 kg / US / standard","input":{"weight":20,"country":"US","priority":false},"expect":{"result":40}},{"id":"case_6","name":"20 kg / CA / priority","input":{"weight":20,"country":"CA","priority":true},"expect":{"result":65}},{"id":"case_7","name":"21 kg / US / standard","input":{"weight":21,"country":"US","priority":false},"expect":{"result":54}},{"id":"case_8","name":"25 kg / GB / standard","input":{"weight":25,"country":"GB","priority":false},"expect":{"result":77}},{"id":"case_9","name":"30 kg / GB / priority","input":{"weight":30,"country":"GB","priority":true},"expect":{"result":97}},{"id":"case_10","name":"0 kg / US / standard","input":{"weight":0,"country":"US","priority":false},"expect":{"result":0}}]
+
+FUNCTION base_price
+NAME "Base Price"
+VERSION 1
+GROUP "Compute"
+INTENT "Base price using explicit, inspectable rules."
+INPUT
+  weight: Number
+OUTPUT
+  base: Number
+BIND {"weight":"weight"}
+MUST []
+EXAMPLES []
+TESTS []
+POSITION {"x":180,"y":90}
+LET base = weight * 2
+END
+
+FUNCTION surcharges
+NAME "Surcharges"
+VERSION 1
+GROUP "Compute"
+INTENT "Surcharges using explicit, inspectable rules."
+INPUT
+  base: Number
+  country: Text
+  priority: Boolean
+OUTPUT
+  subtotal: Number
+BIND {"country":"country","priority":"priority"}
+MUST []
+EXAMPLES []
+TESTS []
+POSITION {"x":470,"y":90}
+LET subtotal = base + (country != "US" ? 15 : 0) + (priority ? 10 : 0)
+END
+
+FUNCTION heavy_parcel
+NAME "Heavy Parcel"
+VERSION 1
+GROUP "Compute"
+INTENT "Heavy parcel using explicit, inspectable rules."
+INPUT
+  subtotal: Number
+  weight: Number
+OUTPUT
+  result: Number
+BIND {"weight":"weight"}
+MUST []
+EXAMPLES []
+TESTS []
+ONLY WHEN weight > 20
+POSITION {"x":180,"y":300}
+LET result = subtotal + 12
+END
+
+FUNCTION standard_parcel
+NAME "Standard Parcel"
+VERSION 1
+GROUP "Compute"
+INTENT "Standard parcel using explicit, inspectable rules."
+INPUT
+  subtotal: Number
+  weight: Number
+OUTPUT
+  result: Number
+BIND {"weight":"weight"}
+MUST []
+EXAMPLES []
+TESTS []
+ONLY WHEN weight <= 20
+POSITION {"x":470,"y":300}
+LET result = subtotal
+END
+
+CONNECT base_price_base_to_surcharges_base base_price.base -> surcharges.base
+CONNECT surcharges_subtotal_to_heavy_parcel_subtotal surcharges.subtotal -> heavy_parcel.subtotal
+CONNECT surcharges_subtotal_to_standard_parcel_subtotal surcharges.subtotal -> standard_parcel.subtotal

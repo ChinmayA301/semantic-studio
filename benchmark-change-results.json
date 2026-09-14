@@ -1,0 +1,224 @@
+[
+  {
+    "task": "fizzbuzz",
+    "block": "fizzbuzz",
+    "mutation": "Remove divisibility-by-15 rule",
+    "mutation_detected": true,
+    "predicted_tests": [
+      "case_1",
+      "case_2",
+      "case_3",
+      "case_4",
+      "case_5",
+      "case_6"
+    ],
+    "actually_touched_tests": [
+      "case_1",
+      "case_2",
+      "case_3",
+      "case_4",
+      "case_5",
+      "case_6"
+    ],
+    "actually_touched_after": [
+      "case_1",
+      "case_2",
+      "case_3",
+      "case_4",
+      "case_5",
+      "case_6"
+    ],
+    "failing_tests": [
+      "case_4",
+      "case_6"
+    ],
+    "affected_tests_predicted": 6,
+    "affected_tests_actual": 6,
+    "regressions": 2,
+    "precision": 1,
+    "recall": 1,
+    "true_positives": 6
+  },
+  {
+    "task": "shipping_price",
+    "block": "heavy_parcel",
+    "mutation": "Heavy-parcel surcharge: 12 → 10",
+    "mutation_detected": true,
+    "predicted_tests": [
+      "case_1",
+      "case_2",
+      "case_3",
+      "case_4",
+      "case_5",
+      "case_6",
+      "case_7",
+      "case_8",
+      "case_9",
+      "case_10"
+    ],
+    "actually_touched_tests": [
+      "case_7",
+      "case_8",
+      "case_9"
+    ],
+    "actually_touched_after": [
+      "case_7",
+      "case_8",
+      "case_9"
+    ],
+    "failing_tests": [
+      "case_7",
+      "case_8",
+      "case_9"
+    ],
+    "affected_tests_predicted": 10,
+    "affected_tests_actual": 3,
+    "regressions": 3,
+    "precision": 0.3,
+    "recall": 1,
+    "true_positives": 3
+  },
+  {
+    "task": "access_control",
+    "block": "grant_access",
+    "mutation": "Grant full access to read-only viewers",
+    "mutation_detected": true,
+    "predicted_tests": [
+      "case_1",
+      "case_2",
+      "case_3",
+      "case_4",
+      "case_5",
+      "case_6",
+      "case_7",
+      "case_8",
+      "case_9",
+      "case_10"
+    ],
+    "actually_touched_tests": [
+      "case_1",
+      "case_2",
+      "case_4",
+      "case_6"
+    ],
+    "actually_touched_after": [
+      "case_1",
+      "case_2",
+      "case_4",
+      "case_6"
+    ],
+    "failing_tests": [
+      "case_6"
+    ],
+    "affected_tests_predicted": 10,
+    "affected_tests_actual": 4,
+    "regressions": 1,
+    "precision": 0.4,
+    "recall": 1,
+    "true_positives": 4
+  },
+  {
+    "task": "order_validation",
+    "block": "validate_order",
+    "mutation": "Remove payment requirement",
+    "mutation_detected": true,
+    "predicted_tests": [
+      "case_1",
+      "case_2",
+      "case_3",
+      "case_4",
+      "case_5",
+      "case_6",
+      "case_7",
+      "case_8"
+    ],
+    "actually_touched_tests": [
+      "case_1",
+      "case_2",
+      "case_3",
+      "case_4",
+      "case_5",
+      "case_6",
+      "case_7",
+      "case_8"
+    ],
+    "actually_touched_after": [
+      "case_1",
+      "case_2",
+      "case_3",
+      "case_4",
+      "case_5",
+      "case_6",
+      "case_7",
+      "case_8"
+    ],
+    "failing_tests": [
+      "case_4",
+      "case_5"
+    ],
+    "affected_tests_predicted": 8,
+    "affected_tests_actual": 8,
+    "regressions": 2,
+    "precision": 1,
+    "recall": 1,
+    "true_positives": 8
+  },
+  {
+    "task": "refund_eligibility",
+    "block": "inspect_refund",
+    "mutation": "Human-review threshold: 500 → 1000",
+    "mutation_detected": true,
+    "predicted_tests": [
+      "case_1",
+      "case_2",
+      "case_3",
+      "case_4",
+      "case_5",
+      "case_6",
+      "case_7",
+      "case_8",
+      "case_9",
+      "case_10",
+      "case_11",
+      "case_12",
+      "case_13",
+      "case_14"
+    ],
+    "actually_touched_tests": [
+      "case_3",
+      "case_4",
+      "case_5",
+      "case_6",
+      "case_7",
+      "case_8",
+      "case_9",
+      "case_10",
+      "case_11",
+      "case_12",
+      "case_14"
+    ],
+    "actually_touched_after": [
+      "case_3",
+      "case_4",
+      "case_5",
+      "case_6",
+      "case_7",
+      "case_8",
+      "case_9",
+      "case_10",
+      "case_11",
+      "case_12",
+      "case_14"
+    ],
+    "failing_tests": [
+      "case_8",
+      "case_11"
+    ],
+    "affected_tests_predicted": 14,
+    "affected_tests_actual": 11,
+    "regressions": 2,
+    "precision": 0.7857142857142857,
+    "recall": 1,
+    "true_positives": 11
+  }
+]

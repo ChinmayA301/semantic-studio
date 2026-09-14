@@ -1,0 +1,131 @@
+[
+  {
+    "id": "case_1",
+    "name": "0 items / unpaid / no address",
+    "input": {
+      "items": [],
+      "payment_confirmed": false,
+      "address": ""
+    },
+    "expect": {
+      "result": "invalid"
+    }
+  },
+  {
+    "id": "case_2",
+    "name": "0 items / paid / address",
+    "input": {
+      "items": [],
+      "payment_confirmed": true,
+      "address": "A"
+    },
+    "expect": {
+      "result": "invalid"
+    }
+  },
+  {
+    "id": "case_3",
+    "name": "0 items / unpaid / address",
+    "input": {
+      "items": [],
+      "payment_confirmed": false,
+      "address": "A"
+    },
+    "expect": {
+      "result": "invalid"
+    }
+  },
+  {
+    "id": "case_4",
+    "name": "1 items / unpaid / no address",
+    "input": {
+      "items": [
+        {
+          "sku": "item_0",
+          "quantity": 1
+        }
+      ],
+      "payment_confirmed": false,
+      "address": ""
+    },
+    "expect": {
+      "result": "payment_required"
+    }
+  },
+  {
+    "id": "case_5",
+    "name": "1 items / unpaid / address",
+    "input": {
+      "items": [
+        {
+          "sku": "item_0",
+          "quantity": 1
+        }
+      ],
+      "payment_confirmed": false,
+      "address": "A"
+    },
+    "expect": {
+      "result": "payment_required"
+    }
+  },
+  {
+    "id": "case_6",
+    "name": "1 items / paid / no address",
+    "input": {
+      "items": [
+        {
+          "sku": "item_0",
+          "quantity": 1
+        }
+      ],
+      "payment_confirmed": true,
+      "address": ""
+    },
+    "expect": {
+      "result": "address_required"
+    }
+  },
+  {
+    "id": "case_7",
+    "name": "1 items / paid / address",
+    "input": {
+      "items": [
+        {
+          "sku": "item_0",
+          "quantity": 1
+        }
+      ],
+      "payment_confirmed": true,
+      "address": "A"
+    },
+    "expect": {
+      "result": "valid"
+    }
+  },
+  {
+    "id": "case_8",
+    "name": "3 items / paid / address",
+    "input": {
+      "items": [
+        {
+          "sku": "item_0",
+          "quantity": 1
+        },
+        {
+          "sku": "item_1",
+          "quantity": 1
+        },
+        {
+          "sku": "item_2",
+          "quantity": 1
+        }
+      ],
+      "payment_confirmed": true,
+      "address": "B"
+    },
+    "expect": {
+      "result": "valid"
+    }
+  }
+]

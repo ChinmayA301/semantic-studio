@@ -1,0 +1,184 @@
+[
+  {
+    "id": "case_1",
+    "name": "31 days / unopened / $10 / standard",
+    "input": {
+      "purchase_days_ago": 31,
+      "item_condition": "unopened",
+      "price": 10,
+      "customer_tier": "standard"
+    },
+    "expect": {
+      "result": "reject"
+    }
+  },
+  {
+    "id": "case_2",
+    "name": "60 days / damaged / $700 / premium",
+    "input": {
+      "purchase_days_ago": 60,
+      "item_condition": "damaged",
+      "price": 700,
+      "customer_tier": "premium"
+    },
+    "expect": {
+      "result": "reject"
+    }
+  },
+  {
+    "id": "case_3",
+    "name": "30 days / unopened / $50 / standard",
+    "input": {
+      "purchase_days_ago": 30,
+      "item_condition": "unopened",
+      "price": 50,
+      "customer_tier": "standard"
+    },
+    "expect": {
+      "result": "approve"
+    }
+  },
+  {
+    "id": "case_4",
+    "name": "0 days / opened / $50 / premium",
+    "input": {
+      "purchase_days_ago": 0,
+      "item_condition": "opened",
+      "price": 50,
+      "customer_tier": "premium"
+    },
+    "expect": {
+      "result": "approve"
+    }
+  },
+  {
+    "id": "case_5",
+    "name": "10 days / opened / $50 / standard",
+    "input": {
+      "purchase_days_ago": 10,
+      "item_condition": "opened",
+      "price": 50,
+      "customer_tier": "standard"
+    },
+    "expect": {
+      "result": "reject"
+    }
+  },
+  {
+    "id": "case_6",
+    "name": "10 days / damaged / $50 / premium",
+    "input": {
+      "purchase_days_ago": 10,
+      "item_condition": "damaged",
+      "price": 50,
+      "customer_tier": "premium"
+    },
+    "expect": {
+      "result": "human_review"
+    }
+  },
+  {
+    "id": "case_7",
+    "name": "10 days / damaged / $50 / standard",
+    "input": {
+      "purchase_days_ago": 10,
+      "item_condition": "damaged",
+      "price": 50,
+      "customer_tier": "standard"
+    },
+    "expect": {
+      "result": "human_review"
+    }
+  },
+  {
+    "id": "case_8",
+    "name": "10 days / unopened / $501 / premium",
+    "input": {
+      "purchase_days_ago": 10,
+      "item_condition": "unopened",
+      "price": 501,
+      "customer_tier": "premium"
+    },
+    "expect": {
+      "result": "human_review"
+    }
+  },
+  {
+    "id": "case_9",
+    "name": "10 days / unopened / $500 / standard",
+    "input": {
+      "purchase_days_ago": 10,
+      "item_condition": "unopened",
+      "price": 500,
+      "customer_tier": "standard"
+    },
+    "expect": {
+      "result": "approve"
+    }
+  },
+  {
+    "id": "case_10",
+    "name": "30 days / opened / $500 / premium",
+    "input": {
+      "purchase_days_ago": 30,
+      "item_condition": "opened",
+      "price": 500,
+      "customer_tier": "premium"
+    },
+    "expect": {
+      "result": "approve"
+    }
+  },
+  {
+    "id": "case_11",
+    "name": "29 days / opened / $501 / premium",
+    "input": {
+      "purchase_days_ago": 29,
+      "item_condition": "opened",
+      "price": 501,
+      "customer_tier": "premium"
+    },
+    "expect": {
+      "result": "human_review"
+    }
+  },
+  {
+    "id": "case_12",
+    "name": "1 days / unopened / $0 / standard",
+    "input": {
+      "purchase_days_ago": 1,
+      "item_condition": "unopened",
+      "price": 0,
+      "customer_tier": "standard"
+    },
+    "expect": {
+      "result": "approve"
+    }
+  },
+  {
+    "id": "case_13",
+    "name": "32 days / opened / $10 / premium",
+    "input": {
+      "purchase_days_ago": 32,
+      "item_condition": "opened",
+      "price": 10,
+      "customer_tier": "premium"
+    },
+    "expect": {
+      "result": "reject"
+    }
+  },
+  {
+    "id": "case_14",
+    "name": "5 days / opened / $100 / premium",
+    "input": {
+      "purchase_days_ago": 5,
+      "item_condition": "opened",
+      "price": 100,
+      "customer_tier": "premium"
+    },
+    "expect": {
+      "result": "approve"
+    }
+  }
+]

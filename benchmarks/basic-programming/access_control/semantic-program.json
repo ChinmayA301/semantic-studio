@@ -1,0 +1,386 @@
+{
+  "schemaVersion": "1.0",
+  "id": "access_control",
+  "version": 1,
+  "name": "Access Control",
+  "description": "An executable semantic program with a shared reference fixture.",
+  "inputs": {
+    "role": {
+      "type": "Enum",
+      "values": [
+        "admin",
+        "editor",
+        "viewer",
+        "guest"
+      ]
+    },
+    "resource": {
+      "type": "Enum",
+      "values": [
+        "article",
+        "settings"
+      ]
+    },
+    "account_active": {
+      "type": "Boolean"
+    }
+  },
+  "blocks": [
+    {
+      "id": "access_policy",
+      "version": 1,
+      "name": "Access Policy",
+      "kind": "decision",
+      "group": "Compute",
+      "intent": "Access policy using explicit, inspectable rules.",
+      "inputs": {
+        "role": {
+          "type": "Enum",
+          "values": [
+            "admin",
+            "editor",
+            "viewer",
+            "guest"
+          ]
+        },
+        "resource": {
+          "type": "Enum",
+          "values": [
+            "article",
+            "settings"
+          ]
+        },
+        "account_active": {
+          "type": "Boolean"
+        }
+      },
+      "outputs": {
+        "permission": {
+          "type": "Enum",
+          "values": [
+            "allow",
+            "read_only",
+            "deny"
+          ]
+        }
+      },
+      "bindings": {
+        "role": "role",
+        "resource": "resource",
+        "account_active": "account_active"
+      },
+      "constraints": [],
+      "examples": [],
+      "evaluations": [],
+      "config": {
+        "output": "permission",
+        "rules": [
+          {
+            "when": "!account_active",
+            "value": "\"deny\""
+          },
+          {
+            "when": "role == \"admin\"",
+            "value": "\"allow\""
+          },
+          {
+            "when": "role == \"editor\" && resource == \"article\"",
+            "value": "\"allow\""
+          },
+          {
+            "when": "role == \"viewer\" && resource == \"article\"",
+            "value": "\"read_only\""
+          },
+          {
+            "value": "\"deny\""
+          }
+        ]
+      },
+      "position": {
+        "x": 180,
+        "y": 90
+      }
+    },
+    {
+      "id": "grant_access",
+      "version": 1,
+      "name": "Grant Access",
+      "kind": "function",
+      "group": "Compute",
+      "intent": "Grant access using explicit, inspectable rules.",
+      "inputs": {
+        "permission": {
+          "type": "Enum",
+          "values": [
+            "allow",
+            "read_only",
+            "deny"
+          ]
+        },
+        "account_active": {
+          "type": "Boolean"
+        }
+      },
+      "outputs": {
+        "result": {
+          "type": "Enum",
+          "values": [
+            "allow",
+            "read_only",
+            "deny"
+          ]
+        }
+      },
+      "bindings": {
+        "account_active": "account_active"
+      },
+      "constraints": [
+        "active_account"
+      ],
+      "examples": [],
+      "evaluations": [],
+      "config": {
+        "expressions": {
+          "result": "permission"
+        }
+      },
+      "enabledWhen": "permission != \"deny\"",
+      "position": {
+        "x": 470,
+        "y": 90
+      }
+    },
+    {
+      "id": "deny_access",
+      "version": 1,
+      "name": "Deny Access",
+      "kind": "function",
+      "group": "Compute",
+      "intent": "Deny access using explicit, inspectable rules.",
+      "inputs": {
+        "permission": {
+          "type": "Enum",
+          "values": [
+            "allow",
+            "read_only",
+            "deny"
+          ]
+        }
+      },
+      "outputs": {
+        "result": {
+          "type": "Enum",
+          "values": [
+            "allow",
+            "read_only",
+            "deny"
+          ]
+        }
+      },
+      "bindings": {},
+      "constraints": [],
+      "examples": [],
+      "evaluations": [],
+      "config": {
+        "expressions": {
+          "result": "permission"
+        }
+      },
+      "enabledWhen": "permission == \"deny\"",
+      "position": {
+        "x": 180,
+        "y": 300
+      }
+    },
+    {
+      "id": "active_account",
+      "version": 1,
+      "name": "Active Account",
+      "kind": "constraint",
+      "group": "Invariants",
+      "intent": "Active account using explicit, inspectable rules.",
+      "inputs": {
+        "account_active": {
+          "type": "Boolean"
+        }
+      },
+      "outputs": {},
+      "bindings": {},
+      "constraints": [],
+      "examples": [],
+      "evaluations": [],
+      "config": {
+        "predicate": "account_active",
+        "message": "Only active accounts may receive access.",
+        "appliesTo": [
+          "grant_access"
+        ]
+      },
+      "position": {
+        "x": 470,
+        "y": 300
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "access_policy_permission_to_grant_access_permission",
+      "from": {
+        "block": "access_policy",
+        "output": "permission"
+      },
+      "to": {
+        "block": "grant_access",
+        "input": "permission"
+      }
+    },
+    {
+      "id": "access_policy_permission_to_deny_access_permission",
+      "from": {
+        "block": "access_policy",
+        "output": "permission"
+      },
+      "to": {
+        "block": "deny_access",
+        "input": "permission"
+      }
+    }
+  ],
+  "constraints": [
+    "active_account"
+  ],
+  "evaluations": [
+    {
+      "id": "case_1",
+      "name": "admin / article / active",
+      "input": {
+        "role": "admin",
+        "resource": "article",
+        "account_active": true
+      },
+      "expect": {
+        "result": "allow"
+      }
+    },
+    {
+      "id": "case_2",
+      "name": "admin / settings / active",
+      "input": {
+        "role": "admin",
+        "resource": "settings",
+        "account_active": true
+      },
+      "expect": {
+        "result": "allow"
+      }
+    },
+    {
+      "id": "case_3",
+      "name": "admin / article / inactive",
+      "input": {
+        "role": "admin",
+        "resource": "article",
+        "account_active": false
+      },
+      "expect": {
+        "result": "deny"
+      }
+    },
+    {
+      "id": "case_4",
+      "name": "editor / article / active",
+      "input": {
+        "role": "editor",
+        "resource": "article",
+        "account_active": true
+      },
+      "expect": {
+        "result": "allow"
+      }
+    },
+    {
+      "id": "case_5",
+      "name": "editor / settings / active",
+      "input": {
+        "role": "editor",
+        "resource": "settings",
+        "account_active": true
+      },
+      "expect": {
+        "result": "deny"
+      }
+    },
+    {
+      "id": "case_6",
+      "name": "viewer / article / active",
+      "input": {
+        "role": "viewer",
+        "resource": "article",
+        "account_active": true
+      },
+      "expect": {
+        "result": "read_only"
+      }
+    },
+    {
+      "id": "case_7",
+      "name": "viewer / settings / active",
+      "input": {
+        "role": "viewer",
+        "resource": "settings",
+        "account_active": true
+      },
+      "expect": {
+        "result": "deny"
+      }
+    },
+    {
+      "id": "case_8",
+      "name": "guest / article / active",
+      "input": {
+        "role": "guest",
+        "resource": "article",
+        "account_active": true
+      },
+      "expect": {
+        "result": "deny"
+      }
+    },
+    {
+      "id": "case_9",
+      "name": "editor / article / inactive",
+      "input": {
+        "role": "editor",
+        "resource": "article",
+        "account_active": false
+      },
+      "expect": {
+        "result": "deny"
+      }
+    },
+    {
+      "id": "case_10",
+      "name": "viewer / article / inactive",
+      "input": {
+        "role": "viewer",
+        "resource": "article",
+        "account_active": false
+      },
+      "expect": {
+        "result": "deny"
+      }
+    }
+  ],
+  "outputs": {
+    "result": [
+      {
+        "block": "grant_access",
+        "output": "result"
+      },
+      {
+        "block": "deny_access",
+        "output": "result"
+      }
+    ]
+  }
+}

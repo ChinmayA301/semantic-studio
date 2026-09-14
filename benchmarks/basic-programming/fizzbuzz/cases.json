@@ -1,0 +1,62 @@
+[
+  {
+    "id": "case_1",
+    "name": "1",
+    "input": {
+      "n": 1
+    },
+    "expect": {
+      "result": "1"
+    }
+  },
+  {
+    "id": "case_2",
+    "name": "3",
+    "input": {
+      "n": 3
+    },
+    "expect": {
+      "result": "Fizz"
+    }
+  },
+  {
+    "id": "case_3",
+    "name": "5",
+    "input": {
+      "n": 5
+    },
+    "expect": {
+      "result": "Buzz"
+    }
+  },
+  {
+    "id": "case_4",
+    "name": "15",
+    "input": {
+      "n": 15
+    },
+    "expect": {
+      "result": "FizzBuzz"
+    }
+  },
+  {
+    "id": "case_5",
+    "name": "16",
+    "input": {
+      "n": 16
+    },
+    "expect": {
+      "result": "16"
+    }
+  },
+  {
+    "id": "case_6",
+    "name": "30",
+    "input": {
+      "n": 30
+    },
+    "expect": {
+      "result": "FizzBuzz"
+    }
+  }
+]

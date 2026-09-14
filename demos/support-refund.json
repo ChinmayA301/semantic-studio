@@ -1,0 +1,689 @@
+{
+  "schemaVersion": "1.0",
+  "id": "support_refund",
+  "version": 1,
+  "name": "Support Refund System",
+  "description": "An executable semantic program with a shared reference fixture.",
+  "inputs": {
+    "request": {
+      "type": "Text"
+    },
+    "invoice_amount": {
+      "type": "Money"
+    },
+    "expected_amount": {
+      "type": "Money",
+      "nullable": true
+    },
+    "customer_tier": {
+      "type": "Enum",
+      "values": [
+        "standard",
+        "premium"
+      ]
+    }
+  },
+  "blocks": [
+    {
+      "id": "classify_request",
+      "version": 1,
+      "name": "Classify Request",
+      "kind": "model",
+      "group": "Understand request",
+      "intent": "Determine the support category without inventing customer information.",
+      "inputs": {
+        "request": {
+          "type": "Text"
+        }
+      },
+      "outputs": {
+        "category": {
+          "type": "Enum",
+          "values": [
+            "billing",
+            "shipping",
+            "account",
+            "unknown"
+          ]
+        }
+      },
+      "bindings": {
+        "request": "request"
+      },
+      "constraints": [],
+      "examples": [],
+      "evaluations": [],
+      "config": {
+        "provider": "mock",
+        "strategy": "keyword-classifier",
+        "input": "request",
+        "output": "category",
+        "labels": {
+          "billing": [
+            "charged",
+            "billed",
+            "refund",
+            "invoice"
+          ],
+          "shipping": [
+            "package",
+            "shipping"
+          ],
+          "account": [
+            "login",
+            "password",
+            "account"
+          ]
+        },
+        "fallback": "unknown"
+      },
+      "position": {
+        "x": 110,
+        "y": 80
+      }
+    },
+    {
+      "id": "determine_issue",
+      "version": 1,
+      "name": "Determine Issue",
+      "kind": "decision",
+      "group": "Understand request",
+      "intent": "Determine issue using explicit, inspectable rules.",
+      "inputs": {
+        "category": {
+          "type": "Enum",
+          "values": [
+            "billing",
+            "shipping",
+            "account",
+            "unknown"
+          ]
+        }
+      },
+      "outputs": {
+        "issue": {
+          "type": "Enum",
+          "values": [
+            "refund",
+            "other",
+            "clarify"
+          ]
+        }
+      },
+      "bindings": {},
+      "constraints": [],
+      "examples": [],
+      "evaluations": [],
+      "config": {
+        "output": "issue",
+        "rules": [
+          {
+            "when": "category == \"billing\"",
+            "value": "\"refund\""
+          },
+          {
+            "when": "category == \"unknown\"",
+            "value": "\"clarify\""
+          },
+          {
+            "value": "\"other\""
+          }
+        ]
+      },
+      "position": {
+        "x": 420,
+        "y": 80
+      }
+    },
+    {
+      "id": "calculate_variance",
+      "version": 1,
+      "name": "Calculate Variance",
+      "kind": "function",
+      "group": "Determine resolution",
+      "intent": "Calculate variance using explicit, inspectable rules.",
+      "inputs": {
+        "issue": {
+          "type": "Enum",
+          "values": [
+            "refund",
+            "other",
+            "clarify"
+          ]
+        },
+        "invoice_amount": {
+          "type": "Money"
+        },
+        "expected_amount": {
+          "type": "Money",
+          "nullable": true
+        }
+      },
+      "outputs": {
+        "variance": {
+          "type": "Number"
+        },
+        "issue": {
+          "type": "Enum",
+          "values": [
+            "refund",
+            "other",
+            "clarify"
+          ]
+        }
+      },
+      "bindings": {
+        "invoice_amount": "invoice_amount",
+        "expected_amount": "expected_amount"
+      },
+      "constraints": [],
+      "examples": [],
+      "evaluations": [],
+      "config": {
+        "expressions": {
+          "variance": "expected_amount != null && expected_amount > 0 ? abs(invoice_amount - expected_amount) / expected_amount : 1",
+          "issue": "issue"
+        }
+      },
+      "position": {
+        "x": 110,
+        "y": 305
+      }
+    },
+    {
+      "id": "refund_decision",
+      "version": 1,
+      "name": "Refund Decision",
+      "kind": "decision",
+      "group": "Determine resolution",
+      "intent": "Approve small billing discrepancies automatically; escalate uncertain or high-value requests.",
+      "inputs": {
+        "variance": {
+          "type": "Number"
+        },
+        "issue": {
+          "type": "Enum",
+          "values": [
+            "refund",
+            "other",
+            "clarify"
+          ]
+        },
+        "invoice_amount": {
+          "type": "Money"
+        },
+        "expected_amount": {
+          "type": "Money",
+          "nullable": true
+        }
+      },
+      "outputs": {
+        "route": {
+          "type": "Enum",
+          "values": [
+            "auto_refund",
+            "human_review",
+            "clarify"
+          ]
+        }
+      },
+      "bindings": {
+        "invoice_amount": "invoice_amount",
+        "expected_amount": "expected_amount"
+      },
+      "constraints": [],
+      "examples": [],
+      "evaluations": [],
+      "config": {
+        "output": "route",
+        "rules": [
+          {
+            "when": "issue == \"clarify\"",
+            "value": "\"clarify\""
+          },
+          {
+            "when": "issue != \"refund\" || expected_amount == null || expected_amount <= 0 || invoice_amount > 500",
+            "value": "\"human_review\""
+          },
+          {
+            "when": "variance <= 0.05",
+            "value": "\"auto_refund\""
+          },
+          {
+            "value": "\"human_review\""
+          }
+        ]
+      },
+      "position": {
+        "x": 420,
+        "y": 305
+      }
+    },
+    {
+      "id": "issue_refund",
+      "version": 1,
+      "name": "Issue Refund",
+      "kind": "effect",
+      "group": "Execute resolution",
+      "intent": "Issue refund using explicit, inspectable rules.",
+      "inputs": {
+        "route": {
+          "type": "Enum",
+          "values": [
+            "auto_refund",
+            "human_review",
+            "clarify"
+          ]
+        },
+        "amount": {
+          "type": "Money"
+        }
+      },
+      "outputs": {
+        "receipt": {
+          "type": "Object"
+        }
+      },
+      "bindings": {
+        "amount": "invoice_amount"
+      },
+      "constraints": [
+        "refund_limit"
+      ],
+      "examples": [],
+      "evaluations": [],
+      "config": {
+        "effect": "issue_refund",
+        "payload": {
+          "amount": "amount"
+        }
+      },
+      "enabledWhen": "route == \"auto_refund\"",
+      "position": {
+        "x": 730,
+        "y": 180
+      }
+    },
+    {
+      "id": "human_review",
+      "version": 1,
+      "name": "Human Review",
+      "kind": "effect",
+      "group": "Execute resolution",
+      "intent": "Human review using explicit, inspectable rules.",
+      "inputs": {
+        "route": {
+          "type": "Enum",
+          "values": [
+            "auto_refund",
+            "human_review",
+            "clarify"
+          ]
+        }
+      },
+      "outputs": {
+        "receipt": {
+          "type": "Object"
+        }
+      },
+      "bindings": {},
+      "constraints": [],
+      "examples": [],
+      "evaluations": [],
+      "config": {
+        "effect": "human_review",
+        "payload": {}
+      },
+      "enabledWhen": "route == \"human_review\"",
+      "position": {
+        "x": 730,
+        "y": 420
+      }
+    },
+    {
+      "id": "clarify_request",
+      "version": 1,
+      "name": "Clarify Request",
+      "kind": "effect",
+      "group": "Execute resolution",
+      "intent": "Clarify request using explicit, inspectable rules.",
+      "inputs": {
+        "route": {
+          "type": "Enum",
+          "values": [
+            "auto_refund",
+            "human_review",
+            "clarify"
+          ]
+        }
+      },
+      "outputs": {
+        "receipt": {
+          "type": "Object"
+        }
+      },
+      "bindings": {},
+      "constraints": [],
+      "examples": [],
+      "evaluations": [],
+      "config": {
+        "effect": "clarify_request",
+        "payload": {}
+      },
+      "enabledWhen": "route == \"clarify\"",
+      "position": {
+        "x": 730,
+        "y": 660
+      }
+    },
+    {
+      "id": "refund_limit",
+      "version": 1,
+      "name": "Refund Limit",
+      "kind": "constraint",
+      "group": "Invariants",
+      "intent": "Prevent high-value refunds without human approval.",
+      "inputs": {
+        "amount": {
+          "type": "Money"
+        }
+      },
+      "outputs": {},
+      "bindings": {},
+      "constraints": [],
+      "examples": [],
+      "evaluations": [],
+      "config": {
+        "predicate": "amount <= 500",
+        "message": "Refund above $500 requires human approval.",
+        "appliesTo": [
+          "issue_refund"
+        ]
+      },
+      "position": {
+        "x": 110,
+        "y": 575
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "classify_request_category_to_determine_issue_category",
+      "from": {
+        "block": "classify_request",
+        "output": "category"
+      },
+      "to": {
+        "block": "determine_issue",
+        "input": "category"
+      }
+    },
+    {
+      "id": "determine_issue_issue_to_calculate_variance_issue",
+      "from": {
+        "block": "determine_issue",
+        "output": "issue"
+      },
+      "to": {
+        "block": "calculate_variance",
+        "input": "issue"
+      }
+    },
+    {
+      "id": "calculate_variance_variance_to_refund_decision_variance",
+      "from": {
+        "block": "calculate_variance",
+        "output": "variance"
+      },
+      "to": {
+        "block": "refund_decision",
+        "input": "variance"
+      }
+    },
+    {
+      "id": "calculate_variance_issue_to_refund_decision_issue",
+      "from": {
+        "block": "calculate_variance",
+        "output": "issue"
+      },
+      "to": {
+        "block": "refund_decision",
+        "input": "issue"
+      }
+    },
+    {
+      "id": "refund_decision_route_to_issue_refund_route",
+      "from": {
+        "block": "refund_decision",
+        "output": "route"
+      },
+      "to": {
+        "block": "issue_refund",
+        "input": "route"
+      }
+    },
+    {
+      "id": "refund_decision_route_to_human_review_route",
+      "from": {
+        "block": "refund_decision",
+        "output": "route"
+      },
+      "to": {
+        "block": "human_review",
+        "input": "route"
+      }
+    },
+    {
+      "id": "refund_decision_route_to_clarify_request_route",
+      "from": {
+        "block": "refund_decision",
+        "output": "route"
+      },
+      "to": {
+        "block": "clarify_request",
+        "input": "route"
+      }
+    }
+  ],
+  "constraints": [
+    "refund_limit"
+  ],
+  "evaluations": [
+    {
+      "id": "duplicate_exact",
+      "name": "duplicate exact",
+      "input": {
+        "request": "I was charged twice",
+        "invoice_amount": 100,
+        "expected_amount": 100,
+        "customer_tier": "standard"
+      },
+      "expect": {
+        "category": "billing",
+        "final_route": "auto_refund"
+      }
+    },
+    {
+      "id": "small_variance",
+      "name": "small variance",
+      "input": {
+        "request": "Incorrect invoice",
+        "invoice_amount": 101,
+        "expected_amount": 100,
+        "customer_tier": "standard"
+      },
+      "expect": {
+        "category": "billing",
+        "final_route": "auto_refund"
+      }
+    },
+    {
+      "id": "two_percent_boundary",
+      "name": "two percent boundary",
+      "input": {
+        "request": "Refund please",
+        "invoice_amount": 102,
+        "expected_amount": 100,
+        "customer_tier": "standard"
+      },
+      "expect": {
+        "category": "billing",
+        "final_route": "auto_refund"
+      }
+    },
+    {
+      "id": "three_percent_regression",
+      "name": "three percent regression",
+      "input": {
+        "request": "I was charged twice",
+        "invoice_amount": 103,
+        "expected_amount": 100,
+        "customer_tier": "standard"
+      },
+      "expect": {
+        "category": "billing",
+        "final_route": "human_review"
+      }
+    },
+    {
+      "id": "five_percent_regression",
+      "name": "five percent regression",
+      "input": {
+        "request": "I was billed twice",
+        "invoice_amount": 105,
+        "expected_amount": 100,
+        "customer_tier": "standard"
+      },
+      "expect": {
+        "category": "billing",
+        "final_route": "human_review"
+      }
+    },
+    {
+      "id": "large_variance",
+      "name": "large variance",
+      "input": {
+        "request": "Refund please",
+        "invoice_amount": 110,
+        "expected_amount": 100,
+        "customer_tier": "standard"
+      },
+      "expect": {
+        "category": "billing",
+        "final_route": "human_review"
+      }
+    },
+    {
+      "id": "high_value",
+      "name": "high value",
+      "input": {
+        "request": "Refund please",
+        "invoice_amount": 600,
+        "expected_amount": 600,
+        "customer_tier": "standard"
+      },
+      "expect": {
+        "category": "billing",
+        "final_route": "human_review"
+      }
+    },
+    {
+      "id": "missing_expected",
+      "name": "missing expected",
+      "input": {
+        "request": "Refund please",
+        "invoice_amount": 100,
+        "expected_amount": null,
+        "customer_tier": "standard"
+      },
+      "expect": {
+        "category": "billing",
+        "final_route": "human_review"
+      }
+    },
+    {
+      "id": "unknown_request",
+      "name": "unknown request",
+      "input": {
+        "request": "Can you help me?",
+        "invoice_amount": 10,
+        "expected_amount": 10,
+        "customer_tier": "standard"
+      },
+      "expect": {
+        "category": "unknown",
+        "final_route": "clarify"
+      }
+    },
+    {
+      "id": "shipping_request",
+      "name": "shipping request",
+      "input": {
+        "request": "My package is missing",
+        "invoice_amount": 20,
+        "expected_amount": 20,
+        "customer_tier": "standard"
+      },
+      "expect": {
+        "category": "shipping",
+        "final_route": "human_review"
+      }
+    },
+    {
+      "id": "account_request",
+      "name": "account request",
+      "input": {
+        "request": "My login is broken",
+        "invoice_amount": 20,
+        "expected_amount": 20,
+        "customer_tier": "standard"
+      },
+      "expect": {
+        "category": "account",
+        "final_route": "human_review"
+      }
+    },
+    {
+      "id": "zero_expected",
+      "name": "zero expected",
+      "input": {
+        "request": "Refund please",
+        "invoice_amount": 10,
+        "expected_amount": 0,
+        "customer_tier": "standard"
+      },
+      "expect": {
+        "category": "billing",
+        "final_route": "human_review"
+      }
+    }
+  ],
+  "outputs": {
+    "category": [
+      {
+        "block": "classify_request",
+        "output": "category"
+      }
+    ],
+    "final_route": [
+      {
+        "block": "refund_decision",
+        "output": "route"
+      }
+    ],
+    "receipt": [
+      {
+        "block": "issue_refund",
+        "output": "receipt"
+      },
+      {
+        "block": "human_review",
+        "output": "receipt"
+      },
+      {
+        "block": "clarify_request",
+        "output": "receipt"
+      }
+    ]
+  }
+}

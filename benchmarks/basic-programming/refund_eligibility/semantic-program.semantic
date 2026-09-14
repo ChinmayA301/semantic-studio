@@ -1,0 +1,93 @@
+PROGRAM refund_eligibility
+NAME "Refund Eligibility"
+DESCRIPTION "An executable semantic program with a shared reference fixture."
+VERSION 1
+SCHEMA 1.0
+INPUT {"purchase_days_ago":{"type":"Number"},"item_condition":{"type":"Enum","values":["unopened","opened","damaged"]},"price":{"type":"Money"},"customer_tier":{"type":"Enum","values":["standard","premium"]}}
+OUTPUT {"result":[{"block":"inspect_refund","output":"result"},{"block":"expired_return","output":"result"}]}
+CONSTRAINTS ["nonnegative_price"]
+TESTS [{"id":"case_1","name":"31 days / unopened / $10 / standard","input":{"purchase_days_ago":31,"item_condition":"unopened","price":10,"customer_tier":"standard"},"expect":{"result":"reject"}},{"id":"case_2","name":"60 days / damaged / $700 / premium","input":{"purchase_days_ago":60,"item_condition":"damaged","price":700,"customer_tier":"premium"},"expect":{"result":"reject"}},{"id":"case_3","name":"30 days / unopened / $50 / standard","input":{"purchase_days_ago":30,"item_condition":"unopened","price":50,"customer_tier":"standard"},"expect":{"result":"approve"}},{"id":"case_4","name":"0 days / opened / $50 / premium","input":{"purchase_days_ago":0,"item_condition":"opened","price":50,"customer_tier":"premium"},"expect":{"result":"approve"}},{"id":"case_5","name":"10 days / opened / $50 / standard","input":{"purchase_days_ago":10,"item_condition":"opened","price":50,"customer_tier":"standard"},"expect":{"result":"reject"}},{"id":"case_6","name":"10 days / damaged / $50 / premium","input":{"purchase_days_ago":10,"item_condition":"damaged","price":50,"customer_tier":"premium"},"expect":{"result":"human_review"}},{"id":"case_7","name":"10 days / damaged / $50 / standard","input":{"purchase_days_ago":10,"item_condition":"damaged","price":50,"customer_tier":"standard"},"expect":{"result":"human_review"}},{"id":"case_8","name":"10 days / unopened / $501 / premium","input":{"purchase_days_ago":10,"item_condition":"unopened","price":501,"customer_tier":"premium"},"expect":{"result":"human_review"}},{"id":"case_9","name":"10 days / unopened / $500 / standard","input":{"purchase_days_ago":10,"item_condition":"unopened","price":500,"customer_tier":"standard"},"expect":{"result":"approve"}},{"id":"case_10","name":"30 days / opened / $500 / premium","input":{"purchase_days_ago":30,"item_condition":"opened","price":500,"customer_tier":"premium"},"expect":{"result":"approve"}},{"id":"case_11","name":"29 days / opened / $501 / premium","input":{"purchase_days_ago":29,"item_condition":"opened","price":501,"customer_tier":"premium"},"expect":{"result":"human_review"}},{"id":"case_12","name":"1 days / unopened / $0 / standard","input":{"purchase_days_ago":1,"item_condition":"unopened","price":0,"customer_tier":"standard"},"expect":{"result":"approve"}},{"id":"case_13","name":"32 days / opened / $10 / premium","input":{"purchase_days_ago":32,"item_condition":"opened","price":10,"customer_tier":"premium"},"expect":{"result":"reject"}},{"id":"case_14","name":"5 days / opened / $100 / premium","input":{"purchase_days_ago":5,"item_condition":"opened","price":100,"customer_tier":"premium"},"expect":{"result":"approve"}}]
+
+DECISION return_window
+NAME "Return Window"
+VERSION 1
+GROUP "Compute"
+INTENT "Return window using explicit, inspectable rules."
+INPUT
+  purchase_days_ago: Number
+OUTPUT
+  gate: "reject" | "inspect"
+BIND {"purchase_days_ago":"purchase_days_ago"}
+MUST []
+EXAMPLES []
+TESTS []
+POSITION {"x":180,"y":90}
+DECIDE gate
+WHEN purchase_days_ago > 30 THEN "reject"
+OTHERWISE "inspect"
+END
+
+DECISION inspect_refund
+NAME "Inspect Refund"
+VERSION 1
+GROUP "Compute"
+INTENT "Inspect refund using explicit, inspectable rules."
+INPUT
+  gate: "reject" | "inspect"
+  item_condition: "unopened" | "opened" | "damaged"
+  price: Money
+  customer_tier: "standard" | "premium"
+OUTPUT
+  result: "reject" | "human_review" | "approve"
+BIND {"item_condition":"item_condition","price":"price","customer_tier":"customer_tier"}
+MUST ["nonnegative_price"]
+EXAMPLES []
+TESTS []
+ONLY WHEN gate == "inspect"
+POSITION {"x":470,"y":90}
+DECIDE result
+WHEN item_condition == "damaged" THEN "human_review"
+WHEN price > 500 THEN "human_review"
+WHEN customer_tier == "premium" THEN "approve"
+WHEN item_condition == "unopened" THEN "approve"
+OTHERWISE "reject"
+END
+
+FUNCTION expired_return
+NAME "Expired Return"
+VERSION 1
+GROUP "Compute"
+INTENT "Expired return using explicit, inspectable rules."
+INPUT
+  gate: "reject" | "inspect"
+OUTPUT
+  result: "reject" | "human_review" | "approve"
+BIND {}
+MUST []
+EXAMPLES []
+TESTS []
+ONLY WHEN gate == "reject"
+POSITION {"x":180,"y":300}
+LET result = "reject"
+END
+
+CONSTRAINT nonnegative_price
+NAME "Nonnegative Price"
+VERSION 1
+GROUP "Invariants"
+INTENT "Nonnegative price using explicit, inspectable rules."
+INPUT
+  price: Money
+OUTPUT
+BIND {}
+MUST []
+EXAMPLES []
+TESTS []
+POSITION {"x":470,"y":300}
+ASSERT price >= 0
+MESSAGE "Price cannot be negative."
+APPLIES TO ["inspect_refund"]
+END
+
+CONNECT return_window_gate_to_inspect_refund_gate return_window.gate -> inspect_refund.gate
+CONNECT return_window_gate_to_expired_return_gate return_window.gate -> expired_return.gate

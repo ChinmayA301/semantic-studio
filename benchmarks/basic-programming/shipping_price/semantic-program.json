@@ -1,0 +1,337 @@
+{
+  "schemaVersion": "1.0",
+  "id": "shipping_price",
+  "version": 1,
+  "name": "Shipping Price",
+  "description": "An executable semantic program with a shared reference fixture.",
+  "inputs": {
+    "weight": {
+      "type": "Number"
+    },
+    "country": {
+      "type": "Text"
+    },
+    "priority": {
+      "type": "Boolean"
+    }
+  },
+  "blocks": [
+    {
+      "id": "base_price",
+      "version": 1,
+      "name": "Base Price",
+      "kind": "function",
+      "group": "Compute",
+      "intent": "Base price using explicit, inspectable rules.",
+      "inputs": {
+        "weight": {
+          "type": "Number"
+        }
+      },
+      "outputs": {
+        "base": {
+          "type": "Number"
+        }
+      },
+      "bindings": {
+        "weight": "weight"
+      },
+      "constraints": [],
+      "examples": [],
+      "evaluations": [],
+      "config": {
+        "expressions": {
+          "base": "weight * 2"
+        }
+      },
+      "position": {
+        "x": 180,
+        "y": 90
+      }
+    },
+    {
+      "id": "surcharges",
+      "version": 1,
+      "name": "Surcharges",
+      "kind": "function",
+      "group": "Compute",
+      "intent": "Surcharges using explicit, inspectable rules.",
+      "inputs": {
+        "base": {
+          "type": "Number"
+        },
+        "country": {
+          "type": "Text"
+        },
+        "priority": {
+          "type": "Boolean"
+        }
+      },
+      "outputs": {
+        "subtotal": {
+          "type": "Number"
+        }
+      },
+      "bindings": {
+        "country": "country",
+        "priority": "priority"
+      },
+      "constraints": [],
+      "examples": [],
+      "evaluations": [],
+      "config": {
+        "expressions": {
+          "subtotal": "base + (country != \"US\" ? 15 : 0) + (priority ? 10 : 0)"
+        }
+      },
+      "position": {
+        "x": 470,
+        "y": 90
+      }
+    },
+    {
+      "id": "heavy_parcel",
+      "version": 1,
+      "name": "Heavy Parcel",
+      "kind": "function",
+      "group": "Compute",
+      "intent": "Heavy parcel using explicit, inspectable rules.",
+      "inputs": {
+        "subtotal": {
+          "type": "Number"
+        },
+        "weight": {
+          "type": "Number"
+        }
+      },
+      "outputs": {
+        "result": {
+          "type": "Number"
+        }
+      },
+      "bindings": {
+        "weight": "weight"
+      },
+      "constraints": [],
+      "examples": [],
+      "evaluations": [],
+      "config": {
+        "expressions": {
+          "result": "subtotal + 12"
+        }
+      },
+      "enabledWhen": "weight > 20",
+      "position": {
+        "x": 180,
+        "y": 300
+      }
+    },
+    {
+      "id": "standard_parcel",
+      "version": 1,
+      "name": "Standard Parcel",
+      "kind": "function",
+      "group": "Compute",
+      "intent": "Standard parcel using explicit, inspectable rules.",
+      "inputs": {
+        "subtotal": {
+          "type": "Number"
+        },
+        "weight": {
+          "type": "Number"
+        }
+      },
+      "outputs": {
+        "result": {
+          "type": "Number"
+        }
+      },
+      "bindings": {
+        "weight": "weight"
+      },
+      "constraints": [],
+      "examples": [],
+      "evaluations": [],
+      "config": {
+        "expressions": {
+          "result": "subtotal"
+        }
+      },
+      "enabledWhen": "weight <= 20",
+      "position": {
+        "x": 470,
+        "y": 300
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "base_price_base_to_surcharges_base",
+      "from": {
+        "block": "base_price",
+        "output": "base"
+      },
+      "to": {
+        "block": "surcharges",
+        "input": "base"
+      }
+    },
+    {
+      "id": "surcharges_subtotal_to_heavy_parcel_subtotal",
+      "from": {
+        "block": "surcharges",
+        "output": "subtotal"
+      },
+      "to": {
+        "block": "heavy_parcel",
+        "input": "subtotal"
+      }
+    },
+    {
+      "id": "surcharges_subtotal_to_standard_parcel_subtotal",
+      "from": {
+        "block": "surcharges",
+        "output": "subtotal"
+      },
+      "to": {
+        "block": "standard_parcel",
+        "input": "subtotal"
+      }
+    }
+  ],
+  "constraints": [],
+  "evaluations": [
+    {
+      "id": "case_1",
+      "name": "1 kg / US / standard",
+      "input": {
+        "weight": 1,
+        "country": "US",
+        "priority": false
+      },
+      "expect": {
+        "result": 2
+      }
+    },
+    {
+      "id": "case_2",
+      "name": "1 kg / GB / standard",
+      "input": {
+        "weight": 1,
+        "country": "GB",
+        "priority": false
+      },
+      "expect": {
+        "result": 17
+      }
+    },
+    {
+      "id": "case_3",
+      "name": "1 kg / US / priority",
+      "input": {
+        "weight": 1,
+        "country": "US",
+        "priority": true
+      },
+      "expect": {
+        "result": 12
+      }
+    },
+    {
+      "id": "case_4",
+      "name": "2 kg / GB / priority",
+      "input": {
+        "weight": 2,
+        "country": "GB",
+        "priority": true
+      },
+      "expect": {
+        "result": 29
+      }
+    },
+    {
+      "id": "case_5",
+      "name": "20 kg / US / standard",
+      "input": {
+        "weight": 20,
+        "country": "US",
+        "priority": false
+      },
+      "expect": {
+        "result": 40
+      }
+    },
+    {
+      "id": "case_6",
+      "name": "20 kg / CA / priority",
+      "input": {
+        "weight": 20,
+        "country": "CA",
+        "priority": true
+      },
+      "expect": {
+        "result": 65
+      }
+    },
+    {
+      "id": "case_7",
+      "name": "21 kg / US / standard",
+      "input": {
+        "weight": 21,
+        "country": "US",
+        "priority": false
+      },
+      "expect": {
+        "result": 54
+      }
+    },
+    {
+      "id": "case_8",
+      "name": "25 kg / GB / standard",
+      "input": {
+        "weight": 25,
+        "country": "GB",
+        "priority": false
+      },
+      "expect": {
+        "result": 77
+      }
+    },
+    {
+      "id": "case_9",
+      "name": "30 kg / GB / priority",
+      "input": {
+        "weight": 30,
+        "country": "GB",
+        "priority": true
+      },
+      "expect": {
+        "result": 97
+      }
+    },
+    {
+      "id": "case_10",
+      "name": "0 kg / US / standard",
+      "input": {
+        "weight": 0,
+        "country": "US",
+        "priority": false
+      },
+      "expect": {
+        "result": 0
+      }
+    }
+  ],
+  "outputs": {
+    "result": [
+      {
+        "block": "heavy_parcel",
+        "output": "result"
+      },
+      {
+        "block": "standard_parcel",
+        "output": "result"
+      }
+    ]
+  }
+}

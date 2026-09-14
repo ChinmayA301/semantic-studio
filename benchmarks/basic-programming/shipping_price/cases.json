@@ -1,0 +1,122 @@
+[
+  {
+    "id": "case_1",
+    "name": "1 kg / US / standard",
+    "input": {
+      "weight": 1,
+      "country": "US",
+      "priority": false
+    },
+    "expect": {
+      "result": 2
+    }
+  },
+  {
+    "id": "case_2",
+    "name": "1 kg / GB / standard",
+    "input": {
+      "weight": 1,
+      "country": "GB",
+      "priority": false
+    },
+    "expect": {
+      "result": 17
+    }
+  },
+  {
+    "id": "case_3",
+    "name": "1 kg / US / priority",
+    "input": {
+      "weight": 1,
+      "country": "US",
+      "priority": true
+    },
+    "expect": {
+      "result": 12
+    }
+  },
+  {
+    "id": "case_4",
+    "name": "2 kg / GB / priority",
+    "input": {
+      "weight": 2,
+      "country": "GB",
+      "priority": true
+    },
+    "expect": {
+      "result": 29
+    }
+  },
+  {
+    "id": "case_5",
+    "name": "20 kg / US / standard",
+    "input": {
+      "weight": 20,
+      "country": "US",
+      "priority": false
+    },
+    "expect": {
+      "result": 40
+    }
+  },
+  {
+    "id": "case_6",
+    "name": "20 kg / CA / priority",
+    "input": {
+      "weight": 20,
+      "country": "CA",
+      "priority": true
+    },
+    "expect": {
+      "result": 65
+    }
+  },
+  {
+    "id": "case_7",
+    "name": "21 kg / US / standard",
+    "input": {
+      "weight": 21,
+      "country": "US",
+      "priority": false
+    },
+    "expect": {
+      "result": 54
+    }
+  },
+  {
+    "id": "case_8",
+    "name": "25 kg / GB / standard",
+    "input": {
+      "weight": 25,
+      "country": "GB",
+      "priority": false
+    },
+    "expect": {
+      "result": 77
+    }
+  },
+  {
+    "id": "case_9",
+    "name": "30 kg / GB / priority",
+    "input": {
+      "weight": 30,
+      "country": "GB",
+      "priority": true
+    },
+    "expect": {
+      "result": 97
+    }
+  },
+  {
+    "id": "case_10",
+    "name": "0 kg / US / standard",
+    "input": {
+      "weight": 0,
+      "country": "US",
+      "priority": false
+    },
+    "expect": {
+      "result": 0
+    }
+  }
+]

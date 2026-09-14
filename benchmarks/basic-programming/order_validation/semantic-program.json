@@ -1,0 +1,289 @@
+{
+  "schemaVersion": "1.0",
+  "id": "order_validation",
+  "version": 1,
+  "name": "Order Validation",
+  "description": "An executable semantic program with a shared reference fixture.",
+  "inputs": {
+    "items": {
+      "type": "List",
+      "items": {
+        "type": "Object",
+        "properties": {
+          "sku": {
+            "type": "Text"
+          },
+          "quantity": {
+            "type": "Number"
+          }
+        }
+      }
+    },
+    "payment_confirmed": {
+      "type": "Boolean"
+    },
+    "address": {
+      "type": "Text"
+    }
+  },
+  "blocks": [
+    {
+      "id": "count_items",
+      "version": 1,
+      "name": "Count Items",
+      "kind": "function",
+      "group": "Compute",
+      "intent": "Count items using explicit, inspectable rules.",
+      "inputs": {
+        "items": {
+          "type": "List",
+          "items": {
+            "type": "Object",
+            "properties": {
+              "sku": {
+                "type": "Text"
+              },
+              "quantity": {
+                "type": "Number"
+              }
+            }
+          }
+        }
+      },
+      "outputs": {
+        "count": {
+          "type": "Number"
+        }
+      },
+      "bindings": {
+        "items": "items"
+      },
+      "constraints": [],
+      "examples": [],
+      "evaluations": [],
+      "config": {
+        "expressions": {
+          "count": "length(items)"
+        }
+      },
+      "position": {
+        "x": 180,
+        "y": 90
+      }
+    },
+    {
+      "id": "validate_order",
+      "version": 1,
+      "name": "Validate Order",
+      "kind": "decision",
+      "group": "Compute",
+      "intent": "Validate order using explicit, inspectable rules.",
+      "inputs": {
+        "count": {
+          "type": "Number"
+        },
+        "payment_confirmed": {
+          "type": "Boolean"
+        },
+        "address": {
+          "type": "Text"
+        }
+      },
+      "outputs": {
+        "result": {
+          "type": "Enum",
+          "values": [
+            "invalid",
+            "payment_required",
+            "address_required",
+            "valid"
+          ]
+        }
+      },
+      "bindings": {
+        "payment_confirmed": "payment_confirmed",
+        "address": "address"
+      },
+      "constraints": [],
+      "examples": [],
+      "evaluations": [],
+      "config": {
+        "output": "result",
+        "rules": [
+          {
+            "when": "count == 0",
+            "value": "\"invalid\""
+          },
+          {
+            "when": "!payment_confirmed",
+            "value": "\"payment_required\""
+          },
+          {
+            "when": "length(address) == 0",
+            "value": "\"address_required\""
+          },
+          {
+            "value": "\"valid\""
+          }
+        ]
+      },
+      "position": {
+        "x": 470,
+        "y": 90
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "count_items_count_to_validate_order_count",
+      "from": {
+        "block": "count_items",
+        "output": "count"
+      },
+      "to": {
+        "block": "validate_order",
+        "input": "count"
+      }
+    }
+  ],
+  "constraints": [],
+  "evaluations": [
+    {
+      "id": "case_1",
+      "name": "0 items / unpaid / no address",
+      "input": {
+        "items": [],
+        "payment_confirmed": false,
+        "address": ""
+      },
+      "expect": {
+        "result": "invalid"
+      }
+    },
+    {
+      "id": "case_2",
+      "name": "0 items / paid / address",
+      "input": {
+        "items": [],
+        "payment_confirmed": true,
+        "address": "A"
+      },
+      "expect": {
+        "result": "invalid"
+      }
+    },
+    {
+      "id": "case_3",
+      "name": "0 items / unpaid / address",
+      "input": {
+        "items": [],
+        "payment_confirmed": false,
+        "address": "A"
+      },
+      "expect": {
+        "result": "invalid"
+      }
+    },
+    {
+      "id": "case_4",
+      "name": "1 items / unpaid / no address",
+      "input": {
+        "items": [
+          {
+            "sku": "item_0",
+            "quantity": 1
+          }
+        ],
+        "payment_confirmed": false,
+        "address": ""
+      },
+      "expect": {
+        "result": "payment_required"
+      }
+    },
+    {
+      "id": "case_5",
+      "name": "1 items / unpaid / address",
+      "input": {
+        "items": [
+          {
+            "sku": "item_0",
+            "quantity": 1
+          }
+        ],
+        "payment_confirmed": false,
+        "address": "A"
+      },
+      "expect": {
+        "result": "payment_required"
+      }
+    },
+    {
+      "id": "case_6",
+      "name": "1 items / paid / no address",
+      "input": {
+        "items": [
+          {
+            "sku": "item_0",
+            "quantity": 1
+          }
+        ],
+        "payment_confirmed": true,
+        "address": ""
+      },
+      "expect": {
+        "result": "address_required"
+      }
+    },
+    {
+      "id": "case_7",
+      "name": "1 items / paid / address",
+      "input": {
+        "items": [
+          {
+            "sku": "item_0",
+            "quantity": 1
+          }
+        ],
+        "payment_confirmed": true,
+        "address": "A"
+      },
+      "expect": {
+        "result": "valid"
+      }
+    },
+    {
+      "id": "case_8",
+      "name": "3 items / paid / address",
+      "input": {
+        "items": [
+          {
+            "sku": "item_0",
+            "quantity": 1
+          },
+          {
+            "sku": "item_1",
+            "quantity": 1
+          },
+          {
+            "sku": "item_2",
+            "quantity": 1
+          }
+        ],
+        "payment_confirmed": true,
+        "address": "B"
+      },
+      "expect": {
+        "result": "valid"
+      }
+    }
+  ],
+  "outputs": {
+    "result": [
+      {
+        "block": "validate_order",
+        "output": "result"
+      }
+    ]
+  }
+}

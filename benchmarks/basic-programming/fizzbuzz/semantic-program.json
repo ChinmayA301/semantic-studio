@@ -1,0 +1,177 @@
+{
+  "schemaVersion": "1.0",
+  "id": "fizzbuzz",
+  "version": 1,
+  "name": "FizzBuzz",
+  "description": "An executable semantic program with a shared reference fixture.",
+  "inputs": {
+    "n": {
+      "type": "Number"
+    }
+  },
+  "blocks": [
+    {
+      "id": "normalize_number",
+      "version": 1,
+      "name": "Normalize Number",
+      "kind": "function",
+      "group": "Compute",
+      "intent": "Normalize number using explicit, inspectable rules.",
+      "inputs": {
+        "n": {
+          "type": "Number"
+        }
+      },
+      "outputs": {
+        "number": {
+          "type": "Number"
+        }
+      },
+      "bindings": {
+        "n": "n"
+      },
+      "constraints": [],
+      "examples": [],
+      "evaluations": [],
+      "config": {
+        "expressions": {
+          "number": "n"
+        }
+      },
+      "position": {
+        "x": 180,
+        "y": 90
+      }
+    },
+    {
+      "id": "fizzbuzz",
+      "version": 1,
+      "name": "Fizzbuzz",
+      "kind": "decision",
+      "group": "Compute",
+      "intent": "Fizzbuzz using explicit, inspectable rules.",
+      "inputs": {
+        "n": {
+          "type": "Number"
+        }
+      },
+      "outputs": {
+        "result": {
+          "type": "Text"
+        }
+      },
+      "bindings": {},
+      "constraints": [],
+      "examples": [],
+      "evaluations": [],
+      "config": {
+        "output": "result",
+        "rules": [
+          {
+            "when": "n % 15 == 0",
+            "value": "\"FizzBuzz\""
+          },
+          {
+            "when": "n % 3 == 0",
+            "value": "\"Fizz\""
+          },
+          {
+            "when": "n % 5 == 0",
+            "value": "\"Buzz\""
+          },
+          {
+            "value": "text(n)"
+          }
+        ]
+      },
+      "position": {
+        "x": 470,
+        "y": 90
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "normalize_number_number_to_fizzbuzz_n",
+      "from": {
+        "block": "normalize_number",
+        "output": "number"
+      },
+      "to": {
+        "block": "fizzbuzz",
+        "input": "n"
+      }
+    }
+  ],
+  "constraints": [],
+  "evaluations": [
+    {
+      "id": "case_1",
+      "name": "1",
+      "input": {
+        "n": 1
+      },
+      "expect": {
+        "result": "1"
+      }
+    },
+    {
+      "id": "case_2",
+      "name": "3",
+      "input": {
+        "n": 3
+      },
+      "expect": {
+        "result": "Fizz"
+      }
+    },
+    {
+      "id": "case_3",
+      "name": "5",
+      "input": {
+        "n": 5
+      },
+      "expect": {
+        "result": "Buzz"
+      }
+    },
+    {
+      "id": "case_4",
+      "name": "15",
+      "input": {
+        "n": 15
+      },
+      "expect": {
+        "result": "FizzBuzz"
+      }
+    },
+    {
+      "id": "case_5",
+      "name": "16",
+      "input": {
+        "n": 16
+      },
+      "expect": {
+        "result": "16"
+      }
+    },
+    {
+      "id": "case_6",
+      "name": "30",
+      "input": {
+        "n": 30
+      },
+      "expect": {
+        "result": "FizzBuzz"
+      }
+    }
+  ],
+  "outputs": {
+    "result": [
+      {
+        "block": "fizzbuzz",
+        "output": "result"
+      }
+    ]
+  }
+}

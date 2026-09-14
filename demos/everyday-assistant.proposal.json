@@ -1,0 +1,519 @@
+{
+  "summary": "Create an email-to-meeting app and a linked post-meeting action app, with calendar and task connection points. Synthetic fixtures are included for demonstration.",
+  "workflow": {
+    "schemaVersion": "studio-workflow/1",
+    "id": "email_to_meeting",
+    "version": 1,
+    "name": "Email to meeting",
+    "intent": "Turn an email request into a scheduled meeting, with explicit duration and availability checks.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string"
+        },
+        "duration_minutes": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "email",
+        "duration_minutes"
+      ],
+      "additionalProperties": false
+    },
+    "sampleInput": {
+      "email": "From: Alex <alex@example.test>\nSubject: Launch check-in\n\nCan we meet Tuesday, September 15 at 15:00 UTC for 30 minutes? Let\u2019s review the website launch checklist, confirm owners, and agree on Friday\u2019s release.\n\nThanks, Alex",
+      "duration_minutes": 30
+    },
+    "maxConcurrency": 2,
+    "steps": [
+      {
+        "id": "duration",
+        "name": "Check meeting duration",
+        "kind": "constraint",
+        "intent": "Check meeting duration",
+        "dependsOn": [],
+        "inputs": {
+          "minutes": {
+            "from": "input.duration_minutes"
+          }
+        },
+        "outputSchema": {
+          "type": "object",
+          "properties": {
+            "passed": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "passed"
+          ],
+          "additionalProperties": false
+        },
+        "config": {
+          "predicate": "minutes > 0 && minutes <= 60"
+        }
+      },
+      {
+        "id": "extract",
+        "name": "Read email request",
+        "kind": "model",
+        "intent": "Read email request",
+        "dependsOn": [],
+        "inputs": {
+          "email": {
+            "from": "input.email"
+          }
+        },
+        "outputSchema": {
+          "type": "object",
+          "properties": {
+            "title": {
+              "type": "string"
+            },
+            "requested_time": {
+              "type": "string"
+            },
+            "agenda": {
+              "type": "string"
+            },
+            "summary": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "title",
+            "requested_time",
+            "agenda",
+            "summary"
+          ],
+          "additionalProperties": false
+        },
+        "config": {
+          "instruction": "Extract the meeting title, requested_time as an ISO UTC date, agenda, and a short summary from the email. Do not claim scheduling has happened. If the date is ambiguous, state it in the summary.",
+          "sampleOutput": {
+            "title": "Website launch check-in",
+            "requested_time": "2026-09-15T15:00:00Z",
+            "agenda": "Review the launch checklist, confirm owners, and agree on the Friday release.",
+            "summary": "Alex requests a 30-minute website launch check-in on September 15 at 15:00 UTC."
+          },
+          "tools": [],
+          "maxTurns": 2
+        }
+      },
+      {
+        "id": "availability",
+        "name": "Check calendar availability",
+        "kind": "effect",
+        "intent": "Check calendar availability",
+        "dependsOn": [
+          "duration"
+        ],
+        "inputs": {
+          "requested_time": {
+            "from": "extract.requested_time"
+          },
+          "duration_minutes": {
+            "from": "input.duration_minutes"
+          }
+        },
+        "outputSchema": {
+          "type": "object",
+          "properties": {
+            "available": {
+              "type": "boolean"
+            },
+            "start": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "available",
+            "start"
+          ],
+          "additionalProperties": false
+        },
+        "config": {
+          "connectionId": "calendar_availability"
+        }
+      },
+      {
+        "id": "available",
+        "name": "Require an open slot",
+        "kind": "constraint",
+        "intent": "Require an open slot",
+        "dependsOn": [],
+        "inputs": {
+          "available": {
+            "from": "availability.available"
+          }
+        },
+        "outputSchema": {
+          "type": "object",
+          "properties": {
+            "passed": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "passed"
+          ],
+          "additionalProperties": false
+        },
+        "config": {
+          "predicate": "available == true"
+        }
+      },
+      {
+        "id": "schedule",
+        "name": "Create calendar meeting",
+        "kind": "effect",
+        "intent": "Create calendar meeting",
+        "dependsOn": [
+          "available"
+        ],
+        "inputs": {
+          "title": {
+            "from": "extract.title"
+          },
+          "start": {
+            "from": "availability.start"
+          },
+          "duration_minutes": {
+            "from": "input.duration_minutes"
+          },
+          "agenda": {
+            "from": "extract.agenda"
+          }
+        },
+        "outputSchema": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "title": {
+              "type": "string"
+            },
+            "start": {
+              "type": "string"
+            },
+            "end": {
+              "type": "string"
+            },
+            "agenda": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "id",
+            "title",
+            "start",
+            "end",
+            "agenda"
+          ],
+          "additionalProperties": false
+        },
+        "config": {
+          "connectionId": "calendar_create"
+        }
+      }
+    ],
+    "outputs": {
+      "meeting": {
+        "from": "schedule"
+      },
+      "summary": {
+        "from": "extract.summary"
+      }
+    },
+    "ui": {
+      "title": "Make room for the conversation",
+      "description": "Turn a meeting request into a clear agenda and calendar event. After the conversation, continue to the notes app.",
+      "submitLabel": "Prepare meeting",
+      "fields": [
+        {
+          "key": "email",
+          "label": "Meeting request email",
+          "widget": "textarea",
+          "help": "Paste an email request. This prototype does not watch your inbox."
+        },
+        {
+          "key": "duration_minutes",
+          "label": "Meeting length (minutes)",
+          "widget": "number",
+          "help": "The workflow checks that meetings last between 1 and 60 minutes."
+        }
+      ],
+      "outputs": [
+        {
+          "key": "summary",
+          "label": "Request understood",
+          "widget": "text"
+        },
+        {
+          "key": "meeting",
+          "label": "Your meeting",
+          "widget": "meeting"
+        }
+      ],
+      "followUp": {
+        "workflowId": "meeting_to_actions",
+        "label": "After the meeting: turn notes into tasks",
+        "bindings": {
+          "meeting_id": "meeting.id",
+          "meeting_title": "meeting.title"
+        }
+      }
+    }
+  },
+  "relatedWorkflows": [
+    {
+      "schemaVersion": "studio-workflow/1",
+      "id": "meeting_to_actions",
+      "version": 1,
+      "name": "Meeting notes to actions",
+      "intent": "Review meeting notes, extract decisions and owned tasks, and deliver the action items to a task service.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "meeting_id": {
+            "type": "string"
+          },
+          "meeting_title": {
+            "type": "string"
+          },
+          "notes": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "meeting_id",
+          "meeting_title",
+          "notes"
+        ],
+        "additionalProperties": false
+      },
+      "sampleInput": {
+        "meeting_id": "DEMO-MTG-15",
+        "meeting_title": "Website launch check-in",
+        "notes": "Alex: I will send the final launch checklist by September 16.\nSam: I will confirm analytics events in staging by September 17.\nJordan: I will publish the release go/no-go update on September 18.\nDecision: Keep the Friday release, contingent on the analytics check."
+      },
+      "maxConcurrency": 2,
+      "steps": [
+        {
+          "id": "notes",
+          "name": "Meeting notes agent",
+          "kind": "model",
+          "intent": "Meeting notes agent",
+          "dependsOn": [],
+          "inputs": {
+            "title": {
+              "from": "input.meeting_title"
+            },
+            "notes": {
+              "from": "input.notes"
+            }
+          },
+          "outputSchema": {
+            "type": "object",
+            "properties": {
+              "summary": {
+                "type": "string"
+              },
+              "decisions": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "summary",
+              "decisions"
+            ],
+            "additionalProperties": false
+          },
+          "config": {
+            "instruction": "Summarize the supplied meeting notes and list explicit decisions. Do not invent commitments or attendees. Return summary and decisions strings.",
+            "sampleOutput": {
+              "summary": "The team reviewed the launch plan and assigned three follow-up actions.",
+              "decisions": "Keep the Friday release, contingent on the analytics check."
+            },
+            "tools": [],
+            "maxTurns": 2
+          }
+        },
+        {
+          "id": "actions",
+          "name": "Action planning agent",
+          "kind": "model",
+          "intent": "Action planning agent",
+          "dependsOn": [],
+          "inputs": {
+            "notes": {
+              "from": "input.notes"
+            },
+            "decisions": {
+              "from": "notes.decisions"
+            }
+          },
+          "outputSchema": {
+            "type": "object",
+            "properties": {
+              "tasks": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "owner": {
+                      "type": "string"
+                    },
+                    "due": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "title",
+                    "owner",
+                    "due"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": [
+              "tasks"
+            ],
+            "additionalProperties": false
+          },
+          "config": {
+            "instruction": "Extract only explicit commitments from the notes. Return tasks with id, title, owner, and due (ISO date when supplied, otherwise an empty string). Never invent owners or dates.",
+            "sampleOutput": {
+              "tasks": [
+                {
+                  "id": "TASK-1",
+                  "title": "Send the final launch checklist",
+                  "owner": "Alex",
+                  "due": "2026-09-16"
+                },
+                {
+                  "id": "TASK-2",
+                  "title": "Confirm analytics events in staging",
+                  "owner": "Sam",
+                  "due": "2026-09-17"
+                },
+                {
+                  "id": "TASK-3",
+                  "title": "Publish the release go/no-go update",
+                  "owner": "Jordan",
+                  "due": "2026-09-18"
+                }
+              ]
+            },
+            "tools": [],
+            "maxTurns": 2
+          }
+        },
+        {
+          "id": "sync",
+          "name": "Sync action tasks",
+          "kind": "effect",
+          "intent": "Sync action tasks",
+          "dependsOn": [],
+          "inputs": {
+            "meeting_id": {
+              "from": "input.meeting_id"
+            },
+            "tasks": {
+              "from": "actions.tasks"
+            }
+          },
+          "outputSchema": {
+            "type": "object",
+            "properties": {
+              "status": {
+                "type": "string"
+              },
+              "created": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "status",
+              "created"
+            ],
+            "additionalProperties": false
+          },
+          "config": {
+            "connectionId": "task_sync"
+          }
+        }
+      ],
+      "outputs": {
+        "summary": {
+          "from": "notes.summary"
+        },
+        "decisions": {
+          "from": "notes.decisions"
+        },
+        "tasks": {
+          "from": "actions.tasks"
+        },
+        "sync_status": {
+          "from": "sync.status"
+        }
+      },
+      "ui": {
+        "title": "Leave the meeting with a plan",
+        "description": "Turn your notes into decisions, owners, and concrete next steps. The meeting context carries across from the scheduling app.",
+        "submitLabel": "Create action plan",
+        "fields": [
+          {
+            "key": "meeting_id",
+            "label": "Meeting ID",
+            "widget": "text"
+          },
+          {
+            "key": "meeting_title",
+            "label": "Meeting title",
+            "widget": "text"
+          },
+          {
+            "key": "notes",
+            "label": "Meeting notes or transcript",
+            "widget": "textarea",
+            "help": "Paste notes after the meeting. Live recording and transcription are not included."
+          }
+        ],
+        "outputs": [
+          {
+            "key": "summary",
+            "label": "Meeting recap",
+            "widget": "text"
+          },
+          {
+            "key": "decisions",
+            "label": "Decision",
+            "widget": "text"
+          },
+          {
+            "key": "tasks",
+            "label": "Action checklist",
+            "widget": "tasks"
+          },
+          {
+            "key": "sync_status",
+            "label": "Task service status",
+            "widget": "text"
+          }
+        ]
+      }
+    }
+  ]
+}

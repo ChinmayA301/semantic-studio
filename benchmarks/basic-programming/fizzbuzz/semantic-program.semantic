@@ -1,0 +1,49 @@
+PROGRAM fizzbuzz
+NAME "FizzBuzz"
+DESCRIPTION "An executable semantic program with a shared reference fixture."
+VERSION 1
+SCHEMA 1.0
+INPUT {"n":{"type":"Number"}}
+OUTPUT {"result":[{"block":"fizzbuzz","output":"result"}]}
+CONSTRAINTS []
+TESTS [{"id":"case_1","name":"1","input":{"n":1},"expect":{"result":"1"}},{"id":"case_2","name":"3","input":{"n":3},"expect":{"result":"Fizz"}},{"id":"case_3","name":"5","input":{"n":5},"expect":{"result":"Buzz"}},{"id":"case_4","name":"15","input":{"n":15},"expect":{"result":"FizzBuzz"}},{"id":"case_5","name":"16","input":{"n":16},"expect":{"result":"16"}},{"id":"case_6","name":"30","input":{"n":30},"expect":{"result":"FizzBuzz"}}]
+
+FUNCTION normalize_number
+NAME "Normalize Number"
+VERSION 1
+GROUP "Compute"
+INTENT "Normalize number using explicit, inspectable rules."
+INPUT
+  n: Number
+OUTPUT
+  number: Number
+BIND {"n":"n"}
+MUST []
+EXAMPLES []
+TESTS []
+POSITION {"x":180,"y":90}
+LET number = n
+END
+
+DECISION fizzbuzz
+NAME "Fizzbuzz"
+VERSION 1
+GROUP "Compute"
+INTENT "Fizzbuzz using explicit, inspectable rules."
+INPUT
+  n: Number
+OUTPUT
+  result: Text
+BIND {}
+MUST []
+EXAMPLES []
+TESTS []
+POSITION {"x":470,"y":90}
+DECIDE result
+WHEN n % 15 == 0 THEN "FizzBuzz"
+WHEN n % 3 == 0 THEN "Fizz"
+WHEN n % 5 == 0 THEN "Buzz"
+OTHERWISE text(n)
+END
+
+CONNECT normalize_number_number_to_fizzbuzz_n normalize_number.number -> fizzbuzz.n

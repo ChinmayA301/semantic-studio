@@ -1,0 +1,51 @@
+PROGRAM order_validation
+NAME "Order Validation"
+DESCRIPTION "An executable semantic program with a shared reference fixture."
+VERSION 1
+SCHEMA 1.0
+INPUT {"items":{"type":"List","items":{"type":"Object","properties":{"sku":{"type":"Text"},"quantity":{"type":"Number"}}}},"payment_confirmed":{"type":"Boolean"},"address":{"type":"Text"}}
+OUTPUT {"result":[{"block":"validate_order","output":"result"}]}
+CONSTRAINTS []
+TESTS [{"id":"case_1","name":"0 items / unpaid / no address","input":{"items":[],"payment_confirmed":false,"address":""},"expect":{"result":"invalid"}},{"id":"case_2","name":"0 items / paid / address","input":{"items":[],"payment_confirmed":true,"address":"A"},"expect":{"result":"invalid"}},{"id":"case_3","name":"0 items / unpaid / address","input":{"items":[],"payment_confirmed":false,"address":"A"},"expect":{"result":"invalid"}},{"id":"case_4","name":"1 items / unpaid / no address","input":{"items":[{"sku":"item_0","quantity":1}],"payment_confirmed":false,"address":""},"expect":{"result":"payment_required"}},{"id":"case_5","name":"1 items / unpaid / address","input":{"items":[{"sku":"item_0","quantity":1}],"payment_confirmed":false,"address":"A"},"expect":{"result":"payment_required"}},{"id":"case_6","name":"1 items / paid / no address","input":{"items":[{"sku":"item_0","quantity":1}],"payment_confirmed":true,"address":""},"expect":{"result":"address_required"}},{"id":"case_7","name":"1 items / paid / address","input":{"items":[{"sku":"item_0","quantity":1}],"payment_confirmed":true,"address":"A"},"expect":{"result":"valid"}},{"id":"case_8","name":"3 items / paid / address","input":{"items":[{"sku":"item_0","quantity":1},{"sku":"item_1","quantity":1},{"sku":"item_2","quantity":1}],"payment_confirmed":true,"address":"B"},"expect":{"result":"valid"}}]
+
+FUNCTION count_items
+NAME "Count Items"
+VERSION 1
+GROUP "Compute"
+INTENT "Count items using explicit, inspectable rules."
+INPUT
+  items: {"type":"List","items":{"type":"Object","properties":{"sku":{"type":"Text"},"quantity":{"type":"Number"}}}}
+OUTPUT
+  count: Number
+BIND {"items":"items"}
+MUST []
+EXAMPLES []
+TESTS []
+POSITION {"x":180,"y":90}
+LET count = length(items)
+END
+
+DECISION validate_order
+NAME "Validate Order"
+VERSION 1
+GROUP "Compute"
+INTENT "Validate order using explicit, inspectable rules."
+INPUT
+  count: Number
+  payment_confirmed: Boolean
+  address: Text
+OUTPUT
+  result: "invalid" | "payment_required" | "address_required" | "valid"
+BIND {"payment_confirmed":"payment_confirmed","address":"address"}
+MUST []
+EXAMPLES []
+TESTS []
+POSITION {"x":470,"y":90}
+DECIDE result
+WHEN count == 0 THEN "invalid"
+WHEN !payment_confirmed THEN "payment_required"
+WHEN length(address) == 0 THEN "address_required"
+OTHERWISE "valid"
+END
+
+CONNECT count_items_count_to_validate_order_count count_items.count -> validate_order.count

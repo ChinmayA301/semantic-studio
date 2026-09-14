@@ -1,0 +1,453 @@
+{
+  "schemaVersion": "1.0",
+  "id": "refund_eligibility",
+  "version": 1,
+  "name": "Refund Eligibility",
+  "description": "An executable semantic program with a shared reference fixture.",
+  "inputs": {
+    "purchase_days_ago": {
+      "type": "Number"
+    },
+    "item_condition": {
+      "type": "Enum",
+      "values": [
+        "unopened",
+        "opened",
+        "damaged"
+      ]
+    },
+    "price": {
+      "type": "Money"
+    },
+    "customer_tier": {
+      "type": "Enum",
+      "values": [
+        "standard",
+        "premium"
+      ]
+    }
+  },
+  "blocks": [
+    {
+      "id": "return_window",
+      "version": 1,
+      "name": "Return Window",
+      "kind": "decision",
+      "group": "Compute",
+      "intent": "Return window using explicit, inspectable rules.",
+      "inputs": {
+        "purchase_days_ago": {
+          "type": "Number"
+        }
+      },
+      "outputs": {
+        "gate": {
+          "type": "Enum",
+          "values": [
+            "reject",
+            "inspect"
+          ]
+        }
+      },
+      "bindings": {
+        "purchase_days_ago": "purchase_days_ago"
+      },
+      "constraints": [],
+      "examples": [],
+      "evaluations": [],
+      "config": {
+        "output": "gate",
+        "rules": [
+          {
+            "when": "purchase_days_ago > 30",
+            "value": "\"reject\""
+          },
+          {
+            "value": "\"inspect\""
+          }
+        ]
+      },
+      "position": {
+        "x": 180,
+        "y": 90
+      }
+    },
+    {
+      "id": "inspect_refund",
+      "version": 1,
+      "name": "Inspect Refund",
+      "kind": "decision",
+      "group": "Compute",
+      "intent": "Inspect refund using explicit, inspectable rules.",
+      "inputs": {
+        "gate": {
+          "type": "Enum",
+          "values": [
+            "reject",
+            "inspect"
+          ]
+        },
+        "item_condition": {
+          "type": "Enum",
+          "values": [
+            "unopened",
+            "opened",
+            "damaged"
+          ]
+        },
+        "price": {
+          "type": "Money"
+        },
+        "customer_tier": {
+          "type": "Enum",
+          "values": [
+            "standard",
+            "premium"
+          ]
+        }
+      },
+      "outputs": {
+        "result": {
+          "type": "Enum",
+          "values": [
+            "reject",
+            "human_review",
+            "approve"
+          ]
+        }
+      },
+      "bindings": {
+        "item_condition": "item_condition",
+        "price": "price",
+        "customer_tier": "customer_tier"
+      },
+      "constraints": [
+        "nonnegative_price"
+      ],
+      "examples": [],
+      "evaluations": [],
+      "config": {
+        "output": "result",
+        "rules": [
+          {
+            "when": "item_condition == \"damaged\"",
+            "value": "\"human_review\""
+          },
+          {
+            "when": "price > 500",
+            "value": "\"human_review\""
+          },
+          {
+            "when": "customer_tier == \"premium\"",
+            "value": "\"approve\""
+          },
+          {
+            "when": "item_condition == \"unopened\"",
+            "value": "\"approve\""
+          },
+          {
+            "value": "\"reject\""
+          }
+        ]
+      },
+      "enabledWhen": "gate == \"inspect\"",
+      "position": {
+        "x": 470,
+        "y": 90
+      }
+    },
+    {
+      "id": "expired_return",
+      "version": 1,
+      "name": "Expired Return",
+      "kind": "function",
+      "group": "Compute",
+      "intent": "Expired return using explicit, inspectable rules.",
+      "inputs": {
+        "gate": {
+          "type": "Enum",
+          "values": [
+            "reject",
+            "inspect"
+          ]
+        }
+      },
+      "outputs": {
+        "result": {
+          "type": "Enum",
+          "values": [
+            "reject",
+            "human_review",
+            "approve"
+          ]
+        }
+      },
+      "bindings": {},
+      "constraints": [],
+      "examples": [],
+      "evaluations": [],
+      "config": {
+        "expressions": {
+          "result": "\"reject\""
+        }
+      },
+      "enabledWhen": "gate == \"reject\"",
+      "position": {
+        "x": 180,
+        "y": 300
+      }
+    },
+    {
+      "id": "nonnegative_price",
+      "version": 1,
+      "name": "Nonnegative Price",
+      "kind": "constraint",
+      "group": "Invariants",
+      "intent": "Nonnegative price using explicit, inspectable rules.",
+      "inputs": {
+        "price": {
+          "type": "Money"
+        }
+      },
+      "outputs": {},
+      "bindings": {},
+      "constraints": [],
+      "examples": [],
+      "evaluations": [],
+      "config": {
+        "predicate": "price >= 0",
+        "message": "Price cannot be negative.",
+        "appliesTo": [
+          "inspect_refund"
+        ]
+      },
+      "position": {
+        "x": 470,
+        "y": 300
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "return_window_gate_to_inspect_refund_gate",
+      "from": {
+        "block": "return_window",
+        "output": "gate"
+      },
+      "to": {
+        "block": "inspect_refund",
+        "input": "gate"
+      }
+    },
+    {
+      "id": "return_window_gate_to_expired_return_gate",
+      "from": {
+        "block": "return_window",
+        "output": "gate"
+      },
+      "to": {
+        "block": "expired_return",
+        "input": "gate"
+      }
+    }
+  ],
+  "constraints": [
+    "nonnegative_price"
+  ],
+  "evaluations": [
+    {
+      "id": "case_1",
+      "name": "31 days / unopened / $10 / standard",
+      "input": {
+        "purchase_days_ago": 31,
+        "item_condition": "unopened",
+        "price": 10,
+        "customer_tier": "standard"
+      },
+      "expect": {
+        "result": "reject"
+      }
+    },
+    {
+      "id": "case_2",
+      "name": "60 days / damaged / $700 / premium",
+      "input": {
+        "purchase_days_ago": 60,
+        "item_condition": "damaged",
+        "price": 700,
+        "customer_tier": "premium"
+      },
+      "expect": {
+        "result": "reject"
+      }
+    },
+    {
+      "id": "case_3",
+      "name": "30 days / unopened / $50 / standard",
+      "input": {
+        "purchase_days_ago": 30,
+        "item_condition": "unopened",
+        "price": 50,
+        "customer_tier": "standard"
+      },
+      "expect": {
+        "result": "approve"
+      }
+    },
+    {
+      "id": "case_4",
+      "name": "0 days / opened / $50 / premium",
+      "input": {
+        "purchase_days_ago": 0,
+        "item_condition": "opened",
+        "price": 50,
+        "customer_tier": "premium"
+      },
+      "expect": {
+        "result": "approve"
+      }
+    },
+    {
+      "id": "case_5",
+      "name": "10 days / opened / $50 / standard",
+      "input": {
+        "purchase_days_ago": 10,
+        "item_condition": "opened",
+        "price": 50,
+        "customer_tier": "standard"
+      },
+      "expect": {
+        "result": "reject"
+      }
+    },
+    {
+      "id": "case_6",
+      "name": "10 days / damaged / $50 / premium",
+      "input": {
+        "purchase_days_ago": 10,
+        "item_condition": "damaged",
+        "price": 50,
+        "customer_tier": "premium"
+      },
+      "expect": {
+        "result": "human_review"
+      }
+    },
+    {
+      "id": "case_7",
+      "name": "10 days / damaged / $50 / standard",
+      "input": {
+        "purchase_days_ago": 10,
+        "item_condition": "damaged",
+        "price": 50,
+        "customer_tier": "standard"
+      },
+      "expect": {
+        "result": "human_review"
+      }
+    },
+    {
+      "id": "case_8",
+      "name": "10 days / unopened / $501 / premium",
+      "input": {
+        "purchase_days_ago": 10,
+        "item_condition": "unopened",
+        "price": 501,
+        "customer_tier": "premium"
+      },
+      "expect": {
+        "result": "human_review"
+      }
+    },
+    {
+      "id": "case_9",
+      "name": "10 days / unopened / $500 / standard",
+      "input": {
+        "purchase_days_ago": 10,
+        "item_condition": "unopened",
+        "price": 500,
+        "customer_tier": "standard"
+      },
+      "expect": {
+        "result": "approve"
+      }
+    },
+    {
+      "id": "case_10",
+      "name": "30 days / opened / $500 / premium",
+      "input": {
+        "purchase_days_ago": 30,
+        "item_condition": "opened",
+        "price": 500,
+        "customer_tier": "premium"
+      },
+      "expect": {
+        "result": "approve"
+      }
+    },
+    {
+      "id": "case_11",
+      "name": "29 days / opened / $501 / premium",
+      "input": {
+        "purchase_days_ago": 29,
+        "item_condition": "opened",
+        "price": 501,
+        "customer_tier": "premium"
+      },
+      "expect": {
+        "result": "human_review"
+      }
+    },
+    {
+      "id": "case_12",
+      "name": "1 days / unopened / $0 / standard",
+      "input": {
+        "purchase_days_ago": 1,
+        "item_condition": "unopened",
+        "price": 0,
+        "customer_tier": "standard"
+      },
+      "expect": {
+        "result": "approve"
+      }
+    },
+    {
+      "id": "case_13",
+      "name": "32 days / opened / $10 / premium",
+      "input": {
+        "purchase_days_ago": 32,
+        "item_condition": "opened",
+        "price": 10,
+        "customer_tier": "premium"
+      },
+      "expect": {
+        "result": "reject"
+      }
+    },
+    {
+      "id": "case_14",
+      "name": "5 days / opened / $100 / premium",
+      "input": {
+        "purchase_days_ago": 5,
+        "item_condition": "opened",
+        "price": 100,
+        "customer_tier": "premium"
+      },
+      "expect": {
+        "result": "approve"
+      }
+    }
+  ],
+  "outputs": {
+    "result": [
+      {
+        "block": "inspect_refund",
+        "output": "result"
+      },
+      {
+        "block": "expired_return",
+        "output": "result"
+      }
+    ]
+  }
+}

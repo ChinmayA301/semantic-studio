@@ -1,0 +1,75 @@
+import type { InterfaceSpec } from './interface';
+import type { Program } from '../core/types';
+export type JsonSchema = Record<string, any>;
+export type Binding = { from: string } | { value: unknown };
+export type Bindings = Record<string, Binding>;
+export type WorkflowStep = {
+  id: string;
+  name: string;
+  kind: 'model' | 'function' | 'decision' | 'effect' | 'constraint';
+  intent: string;
+  dependsOn: string[];
+  inputs: Bindings;
+  outputSchema: JsonSchema;
+  when?: string;
+  position?: { x: number; y: number };
+  config: {
+    instruction?: string;
+    sampleOutput?: Record<string, unknown>;
+    tools?: string[];
+    maxTurns?: number;
+    expressions?: Record<string, string>;
+    predicate?: string;
+    connectionId?: string;
+    program?: Program;
+  };
+};
+export type Workflow = {
+  schemaVersion: 'studio-workflow/1';
+  id: string;
+  version: number;
+  name: string;
+  intent: string;
+  inputSchema: JsonSchema;
+  sampleInput: Record<string, unknown>;
+  maxConcurrency: number;
+  steps: WorkflowStep[];
+  outputs: Bindings;
+  ui?: InterfaceSpec;
+};
+export type StudioConnection = {
+  id: string;
+  name: string;
+  category: 'api' | 'mcp' | 'database' | 'erp' | 'cloud';
+  transport: 'http' | 'mcp' | 'sqlite';
+  endpoint: string;
+  method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
+  tool: string;
+  authEnv: string;
+  inputSchema: JsonSchema;
+  outputSchema: JsonSchema;
+  sampleOutput: Record<string, unknown>;
+  enabled: boolean;
+  allowWrites: boolean;
+  database: string;
+  sql: string;
+};
+export type RunMode = 'demo' | 'live';
+export type RunEvent = {
+  runId: string;
+  sequence: number;
+  at: string;
+  elapsedMs: number;
+  type: string;
+  stepId?: string;
+  message: string;
+  data?: any;
+  mode: RunMode;
+};
+export type RunRecord = {
+  id: string;
+  workflow: Workflow;
+  mode: RunMode;
+  events: RunEvent[];
+  startedAt: string;
+};
