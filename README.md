@@ -124,6 +124,8 @@ AST export, immutable IR, read-only generated TypeScript, input/output provenanc
 
 Workflows now have an **App interface**: typed forms, result components, meeting downloads, task checklists, and linked follow-up apps. The graph and frontend execute the same workflow. See [App interfaces](docs/APP_INTERFACES.md), and import [the everyday assistant proposal](demos/everyday-assistant.proposal.json) to try email → meeting → notes → action tasks. The supplied demo is synthetic; live services require configuration.
 
+Runs from the app interface are saved alongside workspace runs. Use **Inspect this run in Studio** to open its exact workflow snapshot and visual execution trace.
+
 ## Recorded everyday workflow demo
 
 [Watch the narrated demo](demos/semantic-studio-demo.mp4) · [Walkthrough and setup](demos/DEMO-GUIDE.md) · [Import the example](demos/everyday-assistant.proposal.json)

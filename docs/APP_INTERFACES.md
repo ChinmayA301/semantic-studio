@@ -21,6 +21,6 @@ Three disabled connection definitions are included: `calendar_availability`, `ca
 
 ## Boundaries
 
-This is a local research prototype, with browser-stored app definitions and a loopback backend. App URLs work only where that browser has imported the workflow. There is no hosted app registry, authentication, multi-user access, production deployment, arbitrary React/CSS generation, WYSIWYG page builder, inbox watcher, meeting attendance bot, live transcription, or automatic cross-service identity resolution. Frontend submissions expose their own trace; Studio's saved run history currently covers runs started in the workspace.
+This is a local research prototype, with browser-stored app definitions and a loopback backend. App URLs work only where that browser has imported the workflow. There is no hosted app registry, authentication, multi-user access, production deployment, arbitrary React/CSS generation, WYSIWYG page builder, inbox watcher, meeting attendance bot, live transcription, or automatic cross-service identity resolution. Frontend submissions and workspace executions share browser-saved Run history. An app's **Inspect this run in Studio** link opens its exact workflow version, output, and step trace in the visual workspace.
 
 The two-app design intentionally leaves time for the real meeting. It does not fabricate a transcript immediately after scheduling. Adding live services requires real account configuration; none were used in the recorded demonstration.

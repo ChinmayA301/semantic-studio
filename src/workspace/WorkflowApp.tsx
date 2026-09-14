@@ -11,10 +11,11 @@ import {
   Mail,
   ChevronLeft,
 } from 'lucide-react';
-import type { Workflow, RunMode, RunEvent } from './types';
+import type { Workflow, RunMode, RunEvent, RunRecord } from './types';
 import { interfaceSpec, calendarFile, bindFollowUp } from './interface';
 import { assertSchema, workflowIssues } from './schema';
 import { streamRun } from './run-client';
+import { saveRunHistory } from './run-history';
 import './app-interface.css';
 function download(name: string, contents: string, type = 'application/json') {
   const url = URL.createObjectURL(new Blob([contents], { type }));
@@ -43,6 +44,7 @@ export function WorkflowApp({
     [mode, setMode] = useState<RunMode>('demo'),
     [events, setEvents] = useState<RunEvent[]>([]),
     [running, setRunning] = useState(false),
+    [historyId, setHistoryId] = useState(''),
     [error, setError] = useState(''),
     [draftErrors, setDraftErrors] = useState<Record<string, string>>({});
   const resultsRef = useRef<HTMLElement | null>(null);
@@ -55,6 +57,7 @@ export function WorkflowApp({
   async function run() {
     setError('');
     setEvents([]);
+    setHistoryId('');
     try {
       if (Object.values(draftErrors).some(Boolean))
         throw new Error('Correct the highlighted JSON fields before running');
@@ -65,25 +68,53 @@ export function WorkflowApp({
     }
     setRunning(true);
     controller.current = new AbortController();
+    const record: RunRecord = {
+      id: crypto.randomUUID(),
+      workflow: structuredClone(workflow),
+      mode,
+      source: 'app',
+      events: [],
+      startedAt: new Date().toISOString(),
+    };
     try {
       await streamRun(
         workflow,
         input,
         mode,
         (e) => {
+          record.id = e.runId;
+          record.events.push(e);
           setEvents((v) => [...v, e]);
           if (e.type === 'run.completed') requestAnimationFrame(() => resultsRef.current?.focus());
         },
         controller.current.signal,
       );
     } catch (e) {
+      const stopped = controller.current.signal.aborted;
+      record.events.push({
+        runId: record.id,
+        sequence: record.events.length + 1,
+        at: new Date().toISOString(),
+        elapsedMs: Date.now() - Date.parse(record.startedAt),
+        type: stopped ? 'run.cancelled' : 'run.failed',
+        message: stopped
+          ? 'Run stopped. An external action may already have completed.'
+          : (e as Error).message,
+        mode,
+      });
       setError(
-        controller.current.signal.aborted
+        stopped
           ? 'Run stopped. An external action may already have completed.'
           : (e as Error).message,
       );
     } finally {
       setRunning(false);
+      try {
+        saveRunHistory(record);
+        setHistoryId(record.id);
+      } catch {
+        setError('The run finished, but browser storage could not save its history. Download the output data to preserve it.');
+      }
     }
   }
   function next() {
@@ -358,6 +389,11 @@ export function WorkflowApp({
               ))}
             </ol>
           </details>
+        )}
+        {historyId && (
+          <a className="app-history-link" href={`/?run=${encodeURIComponent(historyId)}`}>
+            Inspect this run in Studio <ArrowRight size={14} />
+          </a>
         )}
         <footer className="generated-app-footer">
           Powered by an inspectable workflow · {workflow.steps.length} blocks · version{' '}

@@ -397,6 +397,17 @@
   min-width: 43px;
   font-variant-numeric: tabular-nums;
 }
+.app-history-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 18px;
+  color: #245b45;
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
 .generated-app-footer {
   font-size: 11px;
   color: #56644f;

@@ -31,6 +31,7 @@ import { supportWorkflow, agentWorkflow, memoryWorkflow, objectSchema } from './
 import { workflowIssues, dependencies } from './schema';
 import { stable } from '../core/stable';
 import { WorkflowGraph } from './WorkflowGraph';
+import { readRunHistory, runHistoryEvent, saveRunHistory } from './run-history';
 import { Connections, JsonField, post } from './Connections';
 import { compile } from '../compiler/compile';
 import { generate } from '../compiler/generate';
@@ -56,9 +57,15 @@ function exportJson(name: string, data: unknown) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 export default function Workspace() {
+  const [requestedRun] = useState(() => new URLSearchParams(location.search).get('run'));
+  const [initialHistory] = useState(() => {
+    return requestedRun
+      ? (readRunHistory().find((record) => record.id === requestedRun) ?? null)
+      : null;
+  });
   const [workflows, setWorkflows] = useState(loadWorkflows),
-    [currentId, setCurrentId] = useState(() => loadWorkflows()[0].id),
-    [selected, setSelected] = useState('triage'),
+    [currentId, setCurrentId] = useState(() => initialHistory?.workflow.id ?? loadWorkflows()[0].id),
+    [selected, setSelected] = useState(initialHistory?.workflow.steps[0]?.id ?? 'triage'),
     [page, setPage] = useState('workspace'),
     [tab, setTab] = useState('Flow'),
     [inspector, setInspector] = useState('Purpose');
@@ -84,20 +91,18 @@ export default function Workspace() {
       relatedWorkflows?: Workflow[];
     } | null>(null),
     [error, setError] = useState(''),
-    [notice, setNotice] = useState('');
+    [notice, setNotice] = useState(
+      requestedRun && !initialHistory
+        ? 'Saved run not found in this browser. Run history keeps the ten most recent runs.'
+        : '',
+    );
   const [importText, setImportText] = useState('');
   const [mode, setMode] = useState<RunMode>('demo'),
     [running, setRunning] = useState(false),
     [inputText, setInputText] = useState(JSON.stringify(workflow.sampleInput, null, 2)),
     [run, setRun] = useState<RunRecord | null>(null),
-    [past, setPast] = useState<RunRecord[]>(() => {
-      try {
-        return JSON.parse(localStorage.getItem('studio.runs.v2') || '[]').slice(0, 10);
-      } catch {
-        return [];
-      }
-    }),
-    [historyView, setHistoryView] = useState<RunRecord | null>(null),
+    [past, setPast] = useState<RunRecord[]>(readRunHistory),
+    [historyView, setHistoryView] = useState<RunRecord | null>(initialHistory),
     [showcase, setShowcase] = useState(false);
   const [snapshots, setSnapshots] = useState<Workflow[]>([]),
     [newKind, setNewKind] = useState<WorkflowStep['kind']>('model');
@@ -138,12 +143,14 @@ export default function Workspace() {
     setInputText(JSON.stringify(workflow.sampleInput, null, 2));
   }, [workflow.id, workflow.sampleInput]);
   useEffect(() => {
-    try {
-      localStorage.setItem('studio.runs.v2', JSON.stringify(past.slice(0, 10)));
-    } catch {
-      setNotice('Run history could not be saved. Export the current run.');
-    }
-  }, [past]);
+    const refreshHistory = () => setPast(readRunHistory());
+    window.addEventListener(runHistoryEvent, refreshHistory);
+    window.addEventListener('storage', refreshHistory);
+    return () => {
+      window.removeEventListener(runHistoryEvent, refreshHistory);
+      window.removeEventListener('storage', refreshHistory);
+    };
+  }, []);
   function commit(next: Workflow) {
     if (locked) return false;
     const issues = workflowIssues(next);
@@ -242,6 +249,7 @@ export default function Workspace() {
       id: crypto.randomUUID(),
       workflow: structuredClone(workflow),
       mode,
+      source: 'studio',
       events: [],
       startedAt: new Date().toISOString(),
     };
@@ -302,7 +310,11 @@ export default function Workspace() {
       setRun({ ...record, events: [...record.events] });
     } finally {
       setRunning(false);
-      setPast((p) => [record, ...p].slice(0, 10));
+      try {
+        setPast(saveRunHistory(record));
+      } catch {
+        setNotice('Run history could not be saved. Export the current run.');
+      }
     }
   }
   function addBlock() {
@@ -408,6 +420,7 @@ export default function Workspace() {
               <thead>
                 <tr>
                   <th>Workflow</th>
+                  <th>Started from</th>
                   <th>Mode</th>
                   <th>Result</th>
                   <th>Started</th>
@@ -421,6 +434,7 @@ export default function Workspace() {
                       {r.workflow.name}
                       <small>Version {r.workflow.version}</small>
                     </td>
+                    <td>{r.source === 'app' ? 'App interface' : 'Studio'}</td>
                     <td>{r.mode}</td>
                     <td>{r.events.at(-1)?.type.replace('run.', '') ?? 'unknown'}</td>
                     <td>{new Date(r.startedAt).toLocaleString()}</td>
@@ -428,6 +442,7 @@ export default function Workspace() {
                       <button
                         onClick={() => {
                           setHistoryView(r);
+                          if (workflows.some((item) => item.id === r.workflow.id)) setCurrentId(r.workflow.id);
                           setSelected(r.workflow.steps[0]?.id ?? 'input');
                           setPage('workspace');
                         }}

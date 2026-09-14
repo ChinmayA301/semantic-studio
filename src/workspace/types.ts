@@ -70,6 +70,7 @@ export type RunRecord = {
   id: string;
   workflow: Workflow;
   mode: RunMode;
+  source?: 'studio' | 'app';
   events: RunEvent[];
   startedAt: string;
 };
