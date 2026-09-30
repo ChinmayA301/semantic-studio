@@ -420,6 +420,10 @@
       {
         "name": "app-mobile",
         "value": "720px"
+      },
+      {
+        "name": "live-compact-desktop",
+        "value": "1000px"
       }
     ],
     "appInterface": {
@@ -523,6 +527,13 @@
       "description": "Flat results panel with browser-local checkboxes and an explicit synchronization caveat.",
       "html": "<section class=\"ds-app-results\" tabindex=\"-1\" aria-label=\"Application results\"><h2>Your results</h2><h3>Tasks</h3><label><input type=\"checkbox\"><span><strong>Review the project brief</strong><small>Owner: Alex \u00b7 Due: Friday</small></span></label><p>Checklist progress is saved in this browser. External task completion is not synced.</p></section>",
       "css": ".ds-app-results{padding:25px;background:#fff;border:1px solid #d8dfd6;border-radius:10px;color:#24342f;font-family:\"Avenir Next\",-apple-system,BlinkMacSystemFont,\"Segoe UI\",sans-serif}.ds-app-results h2{font-size:17px;line-height:1.4;margin:0 0 22px;letter-spacing:-.2px}.ds-app-results h3{font-size:11px;text-transform:uppercase;letter-spacing:1px;color:#56644f;margin:0 0 15px}.ds-app-results label{display:flex;align-items:flex-start;gap:12px;padding:15px 0;border-bottom:1px solid #e9ece6;cursor:pointer}.ds-app-results input{width:18px;height:18px;accent-color:#245b45;flex-shrink:0}.ds-app-results strong{display:block;font-size:13px;line-height:1.6;font-weight:500}.ds-app-results small,.ds-app-results p{display:block;color:#56644f;font-size:11px;line-height:1.6}.ds-app-results small{margin-top:5px}.ds-app-results input:checked+span strong{text-decoration:line-through;color:#56644f}.ds-app-results:focus-visible,.ds-app-results input:focus-visible{outline:3px solid #6e997f;outline-offset:3px}"
+    },
+    {
+      "name": "Live Runtime Operation",
+      "kind": "custom",
+      "description": "Source-linked operation row in the compiled Live studio preview; textual status, result disclosure, and View source.",
+      "html": "<section class=\"ds-live-operation\"><div class=\"ds-live-step-title\"><span class=\"ds-live-number\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m20 6-11 11-5-5\"/></svg></span><strong>Prepare meeting</strong><span>Done</span></div><p>Prepare the meeting details from the workflow input.</p><details><summary>View details</summary><pre>{\"duration\":30}</pre></details><button type=\"button\">View source</button></section>",
+      "css": ".ds-live-operation{font-family:\"Avenir Next\",-apple-system,BlinkMacSystemFont,\"Segoe UI\",sans-serif;color:#24342f;border-top:1px solid #ccd7ce;padding:18px 12px;outline:2px solid #5b7e68;outline-offset:-2px;background:#edf3ec}.ds-live-step-title{display:flex;align-items:center;gap:10px;font-size:13px}.ds-live-step-title strong{flex:1}.ds-live-step-title>span:last-child{font-size:12px;color:#53655b}.ds-live-number{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#e2e8df;font-size:12px;flex-shrink:0}.ds-live-operation p{font-size:13px;line-height:1.55;margin:8px 0;overflow-wrap:anywhere}.ds-live-operation details{padding:12px;background:#fff;font-size:13px;margin-top:12px}.ds-live-operation summary{cursor:pointer}.ds-live-operation pre{white-space:pre-wrap;overflow-wrap:anywhere;font:11px \"SFMono-Regular\",Consolas,monospace}.ds-live-operation button{font:12px \"Avenir Next\",sans-serif;margin-top:8px;min-height:30px;background:transparent;color:#24342f;border:1px solid #cdd5cf;border-radius:6px;padding:8px 12px;cursor:pointer}.ds-live-operation button:hover{background:transparent}.ds-live-operation button:focus-visible,.ds-live-operation summary:focus-visible{outline:3px solid #6e997f;outline-offset:3px}"
     }
   ],
   "narrative": {

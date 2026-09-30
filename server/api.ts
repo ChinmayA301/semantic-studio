@@ -8,6 +8,7 @@ import {
 } from './connections';
 import { planWorkflow, providerStatus } from './provider';
 import { runWorkflow } from './runner';
+import { buildProject, readBuildAsset } from './build-project';
 import { workflowIssues, workflowSchema, assertSchema } from '../src/workspace/schema';
 async function body(req: IncomingMessage) {
   let raw = '';
@@ -30,19 +31,60 @@ export function allowedRequest(req: IncomingMessage) {
   return true;
 }
 const controllers = new Set<AbortController>();
+const gates = new Map<string, () => void>();
+function waitForStep(runId: string, signal: AbortSignal) {
+  return new Promise<void>((resolve, reject) => {
+    const clear = () => {
+      gates.delete(runId);
+      signal.removeEventListener('abort', abort);
+    };
+    const abort = () => {
+      clear();
+      reject(signal.reason ?? new Error('Run stopped'));
+    };
+    if (signal.aborted) return abort();
+    gates.set(runId, () => {
+      clear();
+      resolve();
+    });
+    signal.addEventListener('abort', abort, { once: true });
+  });
+}
 export async function api(req: IncomingMessage, res: ServerResponse, next: () => void) {
   if (!req.url?.startsWith('/api/studio/')) return next();
   const json = (status: number, value: unknown) => {
-    res.writeHead(status, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
+    res.writeHead(status, {
+      'Content-Type': 'application/json',
+      'Cache-Control': 'no-store',
+    });
     res.end(JSON.stringify(value));
   };
   if (!allowedRequest(req))
-    return json(403, { error: 'This local API accepts same-origin workspace requests only' });
+    return json(403, {
+      error: 'This local API accepts same-origin workspace requests only',
+    });
   const controller = new AbortController();
   controllers.add(controller);
   res.on('close', () => controller.abort());
   try {
     const path = req.url.split('?')[0];
+    const asset = /^\/api\/studio\/builds\/([a-f0-9-]{36})\/(index\.html|app\.js|app\.css)$/.exec(
+      path,
+    );
+    if (asset && req.method === 'GET') {
+      const bytes = await readBuildAsset(asset[1], asset[2]);
+      res.writeHead(200, {
+        'Content-Type': asset[2].endsWith('.html')
+          ? 'text/html; charset=utf-8'
+          : asset[2].endsWith('.css')
+            ? 'text/css'
+            : 'text/javascript',
+        'Cache-Control': 'no-store',
+        'X-Content-Type-Options': 'nosniff',
+      });
+      res.end(bytes);
+      return;
+    }
     if (path === '/api/studio/status' && req.method === 'GET')
       return json(200, {
         provider: providerStatus(),
@@ -50,11 +92,39 @@ export async function api(req: IncomingMessage, res: ServerResponse, next: () =>
           ...c,
           problem: connectionProblem(c) ?? null,
         })),
-        limits: { maxConcurrency: 4, maxAgentTurns: 6, maxToolCalls: 12, runTimeoutSeconds: 300 },
+        limits: {
+          maxConcurrency: 4,
+          maxAgentTurns: 6,
+          maxToolCalls: 12,
+          runTimeoutSeconds: 300,
+        },
       });
     if (path === '/api/studio/schema' && req.method === 'GET') return json(200, workflowSchema);
     if (req.method !== 'POST') return json(405, { error: 'Method not supported' });
     const data = await body(req);
+    if (path === '/api/studio/continue') {
+      const resume = gates.get(data.runId);
+      if (!resume) throw new Error('This run is not waiting for a step');
+      resume();
+      return json(200, { resumed: true });
+    }
+    if (path === '/api/studio/build') {
+      res.writeHead(200, {
+        'Content-Type': 'application/x-ndjson',
+        'Cache-Control': 'no-store',
+        'X-Accel-Buffering': 'no',
+      });
+      res.flushHeaders();
+      await buildProject(
+        data.workflow,
+        (event) => {
+          if (!res.destroyed) res.write(JSON.stringify(event) + '\n');
+        },
+        controller.signal,
+      );
+      res.end();
+      return;
+    }
     if (path === '/api/studio/connections') {
       await saveConnection(data);
       return json(200, { saved: true });
@@ -106,6 +176,7 @@ export async function api(req: IncomingMessage, res: ServerResponse, next: () =>
           if (!res.destroyed) res.write(JSON.stringify(e) + '\n');
         },
         controller.signal,
+        data.guided === true ? { waitForStep } : {},
       );
       res.end();
       return;

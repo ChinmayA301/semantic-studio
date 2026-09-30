@@ -181,6 +181,8 @@ Workflow titles use the `title` role; page headings grow to (27px), inspector he
 
 The standalone App title uses `app-title`; mobile reduces it to (26px), and the embedded preview uses (25px). Its description uses `app-description`. Form and result headings use (17px), meeting titles (16px), result text (14px, line height 1.7), and metrics (40px). Output section labels use `app-output-label` in uppercase. App labels and buttons remain (13px); supporting text ranges from (10px) to (12px) with dark enough text on white or pale surfaces.
 
+The Live studio source pane uses the existing monospace family at (12px, line height 1.75); console events use (11px, line height 1.7) and tabular elapsed times. Its heading uses (24px), with compact (12px) pane titles and (11px) source/version explanations. In the compiled preview, the application title uses (26px) and the operation-list heading uses (19px).
+
 ## Layout
 
 The workspace has a thin application header, workflow title/action bar, then a three-column work area: prompt builder (270px), fluid graph/output area with a (300px) minimum, and inspector (290px). Its minimum height is (600px), with viewport-relative height above that. At wide widths from (1600px), side panels expand to (300px) and (330px). At (1120px) and below the columns tighten to (235px), a fluid (290px) minimum, and (260px).
@@ -193,6 +195,8 @@ Connections and Runs use a centered container capped at (1160px). Connections pa
 
 The standalone Operate view has a (66px) navigation bar and a centered body capped at (1180px), with (42px 28px) padding. Form and results occupy a (1:1.15) two-column grid with a (24px) gap; panels use (25px) insets. At (720px) and below the columns stack, the gap becomes (16px), body padding becomes (25px 16px), and panel insets become (20px). The mode notice and submission actions wrap. The embedded App preview stacks by default and becomes equal columns from (1600px). The interface customizer uses a (850px) maximum width and binding rows that stack below (720px).
 
+Live studio pairs a left project-file rail (180px) with equal fluid source and frontend panes. A shared build/run console (205px) sits below both panes while the file rail spans their full height. The upper work area has a (560px) minimum height and otherwise follows the viewport. At (1000px) and below, the rail narrows to (145px). At (720px) and below, files, source, preview, and console stack in that order: files scroll within a (140px) maximum, followed by (400px), (620px), and (205px) areas. Mobile navigation and its header use content-sized height, keeping wrapped navigation inside the header. Code and event history scroll inside their own panes. The compiled preview uses a single-column form, operation list, and results sequence. This composition is specific to Live studio; see [.impeccable/live-studio.md](.impeccable/live-studio.md).
+
 ## Elevation & Depth
 
 Flat surfaces, pale tonal changes, and thin borders establish depth. The workspace uses no decorative shadows; graph controls explicitly remove their default shadow. Selected nodes use a colored border and outline. Keyboard focus uses a (2px) indigo outline with a (3px) offset.
@@ -201,11 +205,15 @@ Execution motion has a purpose: the active node displays a spinner, incoming edg
 
 The App surface retains flat white panels without added shadows. Its focus outline uses Focus Sage at (3px) with a (3px) offset, including the results section when completion moves keyboard focus there. A polite live status announces processing, completion, and failure; animation is not the only cue.
 
+Live studio retains flat bordered panes and a visible (2px) keyboard outline with (2px) offset. Its selected project file receives a pale indigo fill. The preview pairs a sage outline and pale fill for the source-linked operation, explicit status text for execution, and a sticky next-step strip within the iframe. No decorative motion or simulated build animation is introduced.
+
 ## Shapes
 
 Controls use small, gentle corners: fields and graph-view controls follow `field`, ordinary buttons follow `button`, and nodes and connection forms follow `node`. Code blocks and version chips follow `code`. Tabs remain flat with square edges and a thin active underline. Borders and modest corners make editing boundaries apparent without making each panel an elevated card. Graph handles are small circular ports, distinct from the rectangular information surfaces.
 
 The App extension retains the established field and button radii, adds `app-panel` for its two main panels, `app-date` for calendar date tiles, and `app-symbol` for the square title icon. Quiet border divisions separate output sections and checklist rows rather than creating a card for every item.
+
+Live studio uses one gently rounded outer workbench (7px) with thin internal dividers; code and preview panes keep square internal edges. Its buttons have (5px) corners. Runtime operations use separated rows and small circular numbered markers (24px), replacing the marker with a check on completion.
 
 ## Components
 
@@ -248,6 +256,16 @@ The App tab offers an embedded preview, Customize interface, and Open app. The c
 A persistent notice explicitly identifies Synthetic demo fixtures or Live execution and explains the effect boundary. Form errors remain visible alerts, fields disable during execution, and Stop remains available. Completion places focus on the named results region and announces readiness. Before execution, the results panel describes what the workflow will prepare.
 
 Meeting results pair a calendar-date tile with UTC timing, agenda, and an ICS download. The nearby caveat states that downloading does not send invitations or sync a calendar. Task results use labeled checkboxes, owners and due dates, a strikethrough plus check mark on completion, and a visible browser-local progress caveat. Checklist changes do not imply external task synchronization. The activity trace remains collapsed until requested. A configured follow-up action binds output data into a linked workflow's input and opens its app; missing local workflows show an error. Standalone app URLs use the current browser's saved workflows.
+
+### Live Studio / Source and Runtime
+
+The file rail groups the editable `workflow.json`, generated source, and compiled output. Source labels explicitly distinguish the manifest from read-only generated files; a selected file can be downloaded. The manifest has Apply & build and Discard controls, validation alerts, and visible saved/unapplied state. Building or running disables manifest editing. Rebuild is unavailable while a run, build, or unapplied draft is active. Preview version text identifies stale output while retaining the previous successful frontend.
+
+The frontend is an actual compiled React bundle loaded in an iframe. Fixed source templates wrap the existing schema-driven application renderer, and generated step modules contain workflow data interpreted by the Studio runner. This is inspectable generation within a bounded workflow model, not arbitrary frontend authoring. Selecting step source highlights its operation in the frontend; View source selects the matching step file. Follow execution selects step files from actual runtime events and can be disabled.
+
+The compiled preview defaults to Pause before each step. Watch it work exposes ordered operations, intent, textual status, completed-step counts, and per-step values; object data remains behind disclosure controls. Run next step advances a waiting operation, while Stop remains available during execution. Available output bindings appear incrementally as Results so far, with an explicit partial-results label until completion. Final results retain the existing widget mapping, mode notice, keyboard focus, and external-effect caveats.
+
+The lower console renders actual build and execution events with source labels and elapsed seconds. Its command input supports only `build`, `clear`, and `help`; help explicitly identifies the console as not an OS shell. Build/preview failures remain visible alerts rather than successful-looking placeholder output. Surface-specific verification and finish disposition are recorded in the [Live studio brief](.impeccable/live-studio.md).
 
 ## Do's and Don'ts
 

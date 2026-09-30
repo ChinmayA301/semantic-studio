@@ -24,7 +24,11 @@ export async function runWorkflow(
   connections: StudioConnection[],
   emit: (event: RunEvent) => void,
   signal: AbortSignal,
-  options: { respond?: Respond; invoke?: typeof invokeConnection } = {},
+  options: {
+    respond?: Respond;
+    invoke?: typeof invokeConnection;
+    waitForStep?: (runId: string, signal: AbortSignal) => Promise<void>;
+  } = {},
 ) {
   const id = randomUUID(),
     start = performance.now();
@@ -93,6 +97,16 @@ export async function runWorkflow(
             event('step.skipped', `Condition was false: ${step.when}`, values, step.id);
             return;
           }
+        }
+        if (options.waitForStep) {
+          event(
+            'step.waiting',
+            `Ready: ${step.name}. Continue when ready.`,
+            { input: values },
+            step.id,
+          );
+          await options.waitForStep(id, runSignal);
+          runSignal.throwIfAborted();
         }
         event('step.started', step.name, { input: values, bindings: step.inputs }, step.id);
         let output: Record<string, unknown> = {};
@@ -163,7 +177,7 @@ export async function runWorkflow(
       runSignal.throwIfAborted();
       const ready = workflow.steps
         .filter((s) => !done.has(s.id) && dependencies(s).every((d) => done.has(d)))
-        .slice(0, workflow.maxConcurrency);
+        .slice(0, options.waitForStep ? 1 : workflow.maxConcurrency);
       if (!ready.length) throw new Error('No runnable steps; check dependencies');
       const results = await Promise.allSettled(ready.map(perform));
       const failure = results.find((r) => r.status === 'rejected');

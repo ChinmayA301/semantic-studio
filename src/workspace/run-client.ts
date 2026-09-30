@@ -5,6 +5,7 @@ export async function streamRun(
   mode: RunMode,
   onEvent: (e: RunEvent) => void,
   signal: AbortSignal,
+  guided = false,
 ) {
   const r = await fetch('/api/studio/run', {
     method: 'POST',
@@ -12,7 +13,7 @@ export async function streamRun(
       'Content-Type': 'application/json',
       'X-Studio-Client': 'workspace',
     },
-    body: JSON.stringify({ workflow, input, mode }),
+    body: JSON.stringify({ workflow, input, mode, guided }),
     signal,
   });
   if (!r.ok) {

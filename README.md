@@ -2,6 +2,8 @@
 
 Semantic Studio is a prompt-first agent workspace with a visual layer for understanding, editing, debugging, and demonstrating executable workflows. Describe an outcome or edit blocks; inspect the same workflow structure, connect external data and tools, and follow live outputs.
 
+**Live studio** adds balanced source and frontend panes, actual React compilation, per-step execution controls, and progressively updated app results. See the [live workspace guide](docs/LIVE_STUDIO.md).
+
 The original deterministic compiler and benchmark editor remain available as the **Compiler lab**. See [the workspace guide](docs/WORKSPACE.md) for prompting, agent orchestration, model setup, MCP, databases, ERP/cloud connections, live runs, and implementation limits.
 
 The research question is: **Can programming move from directly writing implementation toward manipulating typed executable meaning?** This repository is a new local prototype. It does not depend on, modify, or build on `viz-dev`.

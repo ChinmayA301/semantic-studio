@@ -17,6 +17,7 @@ import { assertSchema, workflowIssues } from './schema';
 import { streamRun } from './run-client';
 import { saveRunHistory } from './run-history';
 import './app-interface.css';
+import { partialOutputs, stepStatus } from './runtime-view';
 function download(name: string, contents: string, type = 'application/json') {
   const url = URL.createObjectURL(new Blob([contents], { type }));
   const a = document.createElement('a');
@@ -28,9 +29,19 @@ function download(name: string, contents: string, type = 'application/json') {
 export function WorkflowApp({
   workflow,
   embedded = false,
+  livePreview = false,
+  highlightedStep,
+  onRunEvent,
+  onInspectStep,
+  onOpenWorkflow,
 }: {
   workflow: Workflow;
   embedded?: boolean;
+  livePreview?: boolean;
+  highlightedStep?: string;
+  onRunEvent?: (event: RunEvent) => void;
+  onInspectStep?: (id: string) => void;
+  onOpenWorkflow?: (id: string) => void;
 }) {
   const spec = interfaceSpec(workflow),
     [input, setInput] = useState<Record<string, unknown>>(() => {
@@ -44,16 +55,44 @@ export function WorkflowApp({
     [mode, setMode] = useState<RunMode>('demo'),
     [events, setEvents] = useState<RunEvent[]>([]),
     [running, setRunning] = useState(false),
+    [guided, setGuided] = useState(livePreview),
+    [advancing, setAdvancing] = useState(false),
     [historyId, setHistoryId] = useState(''),
     [error, setError] = useState(''),
     [draftErrors, setDraftErrors] = useState<Record<string, string>>({});
   const resultsRef = useRef<HTMLElement | null>(null);
   const controller = useRef<AbortController | null>(null);
   useEffect(() => () => controller.current?.abort(), []);
+  useEffect(() => {
+    if (highlightedStep)
+      document.getElementById(`runtime-${highlightedStep}`)?.scrollIntoView({ block: 'nearest' });
+  }, [highlightedStep]);
   const output = events.find((e) => e.type === 'run.completed')?.data as
       Record<string, unknown> | undefined,
     failed = events.find((e) => e.type === 'run.failed' || e.type === 'run.cancelled'),
     complete = events.filter((e) => e.type === 'step.output').length;
+  const visibleOutput = output ?? partialOutputs(workflow, events);
+  const waiting = running
+    ? workflow.steps.find((s) => stepStatus(s.id, events) === 'Ready')
+    : undefined;
+  async function advance() {
+    setAdvancing(true);
+    try {
+      const response = await fetch('/api/studio/continue', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Studio-Client': 'workspace',
+        },
+        body: JSON.stringify({ runId: events[0]?.runId }),
+      });
+      if (!response.ok) throw new Error((await response.json()).error);
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setAdvancing(false);
+    }
+  }
   async function run() {
     setError('');
     setEvents([]);
@@ -82,12 +121,14 @@ export function WorkflowApp({
         input,
         mode,
         (e) => {
+          onRunEvent?.(e);
           record.id = e.runId;
           record.events.push(e);
           setEvents((v) => [...v, e]);
           if (e.type === 'run.completed') requestAnimationFrame(() => resultsRef.current?.focus());
         },
         controller.current.signal,
+        guided,
       );
     } catch (e) {
       const stopped = controller.current.signal.aborted;
@@ -102,6 +143,9 @@ export function WorkflowApp({
           : (e as Error).message,
         mode,
       });
+      const terminal = record.events.at(-1)!;
+      setEvents((v) => [...v, terminal]);
+      onRunEvent?.(terminal);
       setError(
         stopped
           ? 'Run stopped. An external action may already have completed.'
@@ -113,7 +157,9 @@ export function WorkflowApp({
         saveRunHistory(record);
         setHistoryId(record.id);
       } catch {
-        setError('The run finished, but browser storage could not save its history. Download the output data to preserve it.');
+        setError(
+          'The run finished, but browser storage could not save its history. Download the output data to preserve it.',
+        );
       }
     }
   }
@@ -125,13 +171,16 @@ export function WorkflowApp({
       if (!all.some((w) => w.id === follow.workflowId))
         throw new Error('Import the linked workflow into this browser first');
       sessionStorage.setItem(`studio.app-input.${follow.workflowId}`, JSON.stringify(nextInput));
-      location.href = `/app/${encodeURIComponent(follow.workflowId)}`;
+      if (onOpenWorkflow) onOpenWorkflow(follow.workflowId);
+      else location.href = `/app/${encodeURIComponent(follow.workflowId)}`;
     } catch (e) {
       setError((e as Error).message);
     }
   }
   return (
-    <div className={`workflow-app ${embedded ? 'embedded-app' : ''}`}>
+    <div
+      className={`workflow-app ${embedded ? 'embedded-app' : ''} ${livePreview ? 'live-app' : ''}`}
+    >
       {!embedded && (
         <header className="generated-app-nav">
           <a href="/">
@@ -182,83 +231,95 @@ export function WorkflowApp({
               void run();
             }}
           >
-            <h2>{output ? 'Run again with new inputs' : 'Start with the details'}</h2>
-            {spec.fields.map((field) => {
-              const schema = workflow.inputSchema.properties?.[field.key] ?? {},
-                required = workflow.inputSchema.required?.includes(field.key);
-              const props = {
-                id: `app-${field.key}`,
-                disabled: running,
-                required,
-                'aria-describedby': field.help ? `help-${field.key}` : undefined,
-              };
-              return (
-                <label
-                  className={`app-field ${field.widget === 'checkbox' ? 'app-check-field' : ''}`}
-                  key={field.key}
-                  htmlFor={props.id}
-                >
-                  <span>
-                    {field.label}
-                    {required && <small>Required</small>}
-                  </span>
-                  {field.widget === 'textarea' ? (
-                    <textarea
-                      {...props}
-                      rows={5}
-                      value={String(input[field.key] ?? '')}
-                      onChange={(e) => setInput({ ...input, [field.key]: e.target.value })}
-                    />
-                  ) : field.widget === 'checkbox' ? (
-                    <input
-                      {...props}
-                      required={false}
-                      type="checkbox"
-                      checked={input[field.key] === true}
-                      onChange={(e) => setInput({ ...input, [field.key]: e.target.checked })}
-                    />
-                  ) : field.widget === 'select' ? (
-                    <select
-                      {...props}
-                      value={String(input[field.key] ?? '')}
-                      onChange={(e) => setInput({ ...input, [field.key]: e.target.value })}
-                    >
-                      {schema.enum.map((v: string) => (
-                        <option key={v}>{v}</option>
-                      ))}
-                    </select>
-                  ) : field.widget === 'json' ? (
-                    <JsonInput
-                      {...props}
-                      value={input[field.key]}
-                      onChange={(v) => setInput({ ...input, [field.key]: v })}
-                      onError={(value) => setDraftErrors((v) => ({ ...v, [field.key]: value }))}
-                    />
-                  ) : (
-                    <input
-                      {...props}
-                      type={field.widget === 'number' ? 'number' : 'text'}
-                      min={schema.minimum}
-                      max={schema.maximum}
-                      step={schema.type === 'integer' ? 1 : 'any'}
-                      value={String(input[field.key] ?? '')}
-                      onChange={(e) =>
-                        setInput({
-                          ...input,
-                          [field.key]:
-                            field.widget === 'number'
-                              ? e.target.value === ''
-                                ? undefined
-                                : Number(e.target.value)
-                              : e.target.value,
-                        })
-                      }
-                    />
-                  )}{' '}
-                  {field.help && <p id={`help-${field.key}`}>{field.help}</p>}
-                </label>
-              );
-            })}
+            <details className="app-input-details" open={!running}>
+              <summary>Run inputs</summary>
+              <h2>{output ? 'Run again with new inputs' : 'Start with the details'}</h2>
+              {spec.fields.map((field) => {
+                const schema = workflow.inputSchema.properties?.[field.key] ?? {},
+                  required = workflow.inputSchema.required?.includes(field.key);
+                const props = {
+                  id: `app-${field.key}`,
+                  disabled: running,
+                  required,
+                  'aria-describedby': field.help ? `help-${field.key}` : undefined,
+                };
+                return (
+                  <label
+                    className={`app-field ${field.widget === 'checkbox' ? 'app-check-field' : ''}`}
+                    key={field.key}
+                    htmlFor={props.id}
+                  >
+                    <span>
+                      {field.label}
+                      {required && <small>Required</small>}
+                    </span>
+                    {field.widget === 'textarea' ? (
+                      <textarea
+                        {...props}
+                        rows={5}
+                        value={String(input[field.key] ?? '')}
+                        onChange={(e) => setInput({ ...input, [field.key]: e.target.value })}
+                      />
+                    ) : field.widget === 'checkbox' ? (
+                      <input
+                        {...props}
+                        required={false}
+                        type="checkbox"
+                        checked={input[field.key] === true}
+                        onChange={(e) => setInput({ ...input, [field.key]: e.target.checked })}
+                      />
+                    ) : field.widget === 'select' ? (
+                      <select
+                        {...props}
+                        value={String(input[field.key] ?? '')}
+                        onChange={(e) => setInput({ ...input, [field.key]: e.target.value })}
+                      >
+                        {schema.enum.map((v: string) => (
+                          <option key={v}>{v}</option>
+                        ))}
+                      </select>
+                    ) : field.widget === 'json' ? (
+                      <JsonInput
+                        {...props}
+                        value={input[field.key]}
+                        onChange={(v) => setInput({ ...input, [field.key]: v })}
+                        onError={(value) => setDraftErrors((v) => ({ ...v, [field.key]: value }))}
+                      />
+                    ) : (
+                      <input
+                        {...props}
+                        type={field.widget === 'number' ? 'number' : 'text'}
+                        min={schema.minimum}
+                        max={schema.maximum}
+                        step={schema.type === 'integer' ? 1 : 'any'}
+                        value={String(input[field.key] ?? '')}
+                        onChange={(e) =>
+                          setInput({
+                            ...input,
+                            [field.key]:
+                              field.widget === 'number'
+                                ? e.target.value === ''
+                                  ? undefined
+                                  : Number(e.target.value)
+                                : e.target.value,
+                          })
+                        }
+                      />
+                    )}{' '}
+                    {field.help && <p id={`help-${field.key}`}>{field.help}</p>}
+                  </label>
+                );
+              })}
+            </details>
+            <label className="guided-control">
+              <input
+                type="checkbox"
+                checked={guided}
+                disabled={running}
+                onChange={(e) => setGuided(e.target.checked)}
+              />
+              Pause before each step
+            </label>
             <div className="app-submit-row">
               <label>
                 Run mode
@@ -294,6 +355,77 @@ export function WorkflowApp({
               </p>
             )}
           </form>
+          {(livePreview || events.length > 0) && (
+            <section className="runtime-experience" aria-label="Live operations">
+              <div className="runtime-heading">
+                <h2>Watch it work</h2>
+                <span>
+                  {complete}/{workflow.steps.length} complete
+                </span>
+              </div>
+              {waiting && (
+                <div className="runtime-next">
+                  <p>Ready to {waiting.name.toLowerCase()}</p>
+                  <button className="primary" disabled={advancing} onClick={() => void advance()}>
+                    Run next step <ArrowRight size={14} />
+                  </button>
+                </div>
+              )}
+              <ol className="runtime-steps">
+                {workflow.steps.map((step, index) => {
+                  const status = stepStatus(step.id, events),
+                    result = events.find((e) => e.stepId === step.id && e.type === 'step.output');
+                  const failure = events.find(
+                    (e) => e.stepId === step.id && e.type === 'step.failed',
+                  );
+                  return (
+                    <li
+                      id={`runtime-${step.id}`}
+                      key={step.id}
+                      data-state={status}
+                      className={highlightedStep === step.id ? 'selected' : ''}
+                    >
+                      <div className="runtime-step-title">
+                        <span className="runtime-number">
+                          {status === 'Done' ? <Check size={14} /> : index + 1}
+                        </span>
+                        <strong>{step.name}</strong>
+                        <span>{status}</span>
+                      </div>
+                      <p>{step.intent}</p>
+                      {failure && <p className="app-error">{failure.message}</p>}
+                      {result && (
+                        <div className="runtime-result">
+                          {Object.entries(result.data ?? {}).map(([key, value]) => (
+                            <div key={key}>
+                              <strong>{key.replaceAll('_', ' ')}</strong>
+                              {typeof value === 'object' && value !== null ? (
+                                <details>
+                                  <summary>
+                                    {Array.isArray(value)
+                                      ? `${value.length} items`
+                                      : 'View details'}
+                                  </summary>
+                                  <pre>{JSON.stringify(value, null, 2)}</pre>
+                                </details>
+                              ) : (
+                                <p>{String(value)}</p>
+                              )}
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                      {onInspectStep && (
+                        <button className="inspect-step" onClick={() => onInspectStep(step.id)}>
+                          View source
+                        </button>
+                      )}
+                    </li>
+                  );
+                })}
+              </ol>
+            </section>
+          )}
           <section
             ref={resultsRef}
             tabIndex={-1}
@@ -301,7 +433,13 @@ export function WorkflowApp({
             aria-label="Application results"
           >
             <div className="app-results-title">
-              <h2>{output ? 'Your results' : 'What this app will prepare'}</h2>
+              <h2>
+                {output
+                  ? 'Your results'
+                  : Object.keys(visibleOutput).length
+                    ? 'Results so far'
+                    : 'What this app will prepare'}
+              </h2>
               {output && (
                 <span>
                   <CheckCircle2 size={15} />
@@ -309,7 +447,7 @@ export function WorkflowApp({
                 </span>
               )}
             </div>
-            {!output ? (
+            {!Object.keys(visibleOutput).length ? (
               <>
                 <div className="app-result-outline">
                   {spec.outputs.map((v) => (
@@ -344,18 +482,23 @@ export function WorkflowApp({
               </>
             ) : (
               <>
-                {spec.outputs.map((v) => (
-                  <section className="app-output-section" key={v.key}>
-                    <h3>{v.label}</h3>
-                    <AppOutput
-                      widget={v.widget}
-                      value={output[v.key]}
-                      storageKey={`${workflow.id}:${v.key}`}
-                      onError={setError}
-                    />
-                  </section>
-                ))}
-                {spec.followUp && (
+                {!output && (
+                  <p>Partial results · {running ? 'still working' : 'run did not finish'}</p>
+                )}
+                {spec.outputs
+                  .filter((v) => Object.hasOwn(visibleOutput, v.key))
+                  .map((v) => (
+                    <section className="app-output-section" key={v.key}>
+                      <h3>{v.label}</h3>
+                      <AppOutput
+                        widget={v.widget}
+                        value={visibleOutput[v.key]}
+                        storageKey={`${workflow.id}:${v.key}`}
+                        onError={setError}
+                      />
+                    </section>
+                  ))}
+                {spec.followUp && output && (
                   <button className="primary followup-button" onClick={next}>
                     {spec.followUp.label}
                     <ArrowRight size={15} />
@@ -364,7 +507,7 @@ export function WorkflowApp({
                 <button
                   className="app-download"
                   onClick={() =>
-                    download(`${workflow.id}.output.json`, JSON.stringify(output, null, 2))
+                    download(`${workflow.id}.output.json`, JSON.stringify(visibleOutput, null, 2))
                   }
                 >
                   <Download size={14} />

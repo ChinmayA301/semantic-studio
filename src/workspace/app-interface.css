@@ -554,3 +554,134 @@
     flex-wrap: wrap;
   }
 }
+.app-input-details > summary {
+  cursor: pointer;
+  font-weight: 600;
+  margin-bottom: 16px;
+}
+.guided-control {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 18px 0 4px;
+  font-size: 13px;
+}
+.guided-control input {
+  width: 16px;
+  height: 16px;
+  accent-color: #245b45;
+}
+.generated-app-columns:has(.runtime-experience) {
+  grid-template-columns: 1fr;
+}
+.runtime-heading,
+.runtime-step-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.runtime-heading {
+  justify-content: space-between;
+}
+.runtime-heading h2 {
+  font-size: 19px;
+}
+.runtime-heading > span,
+.runtime-step-title > span:last-child {
+  font-size: 12px;
+  white-space: nowrap;
+  color: #53655b;
+}
+.runtime-step-title > strong {
+  flex: 1;
+}
+.runtime-steps {
+  list-style: none;
+  padding: 0;
+  margin: 8px 0 24px;
+}
+.runtime-steps > li {
+  border-top: 1px solid #ccd7ce;
+  padding: 18px 12px;
+  scroll-margin: 20px;
+}
+.runtime-steps > li.selected {
+  outline: 2px solid #5b7e68;
+  outline-offset: -2px;
+  background: #edf3ec;
+}
+.runtime-steps > li[data-state="Ready"],
+.runtime-steps > li[data-state="Working"] {
+  background: #e5eee4;
+}
+.runtime-steps > li[data-state="Failed"] {
+  background: #fff1ed;
+}
+.runtime-number {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #e2e8df;
+  font-size: 12px;
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+}
+.runtime-steps p {
+  font-size: 13px;
+  line-height: 1.55;
+  margin: 8px 0;
+  overflow-wrap: anywhere;
+}
+.runtime-next {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 12px;
+  background: #e5eee4;
+}
+.runtime-next p {
+  margin: 0;
+  font-size: 13px;
+}
+.runtime-result {
+  padding: 12px;
+  background: #fff;
+  font-size: 13px;
+  margin-top: 12px;
+}
+.runtime-result > div + div {
+  margin-top: 12px;
+}
+.runtime-result pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 11px;
+}
+.workflow-app .inspect-step {
+  margin-top: 8px;
+  background: transparent;
+  min-height: 30px;
+  font-size: 12px;
+}
+.live-app .generated-app-body {
+  padding: 24px;
+}
+.live-app .generated-app-title h1 {
+  font-size: 26px;
+}
+.live-app .app-symbol {
+  display: none;
+}
+.live-app .app-history-link {
+  display: none;
+}
+.live-app .runtime-next {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  border-bottom: 1px solid #b5c8b8;
+}

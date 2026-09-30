@@ -1,3 +1,4 @@
+import { LiveStudio } from './LiveStudio';
 import { useEffect, useRef, useState } from 'react';
 import {
   Bot,
@@ -64,7 +65,9 @@ export default function Workspace() {
       : null;
   });
   const [workflows, setWorkflows] = useState(loadWorkflows),
-    [currentId, setCurrentId] = useState(() => initialHistory?.workflow.id ?? loadWorkflows()[0].id),
+    [currentId, setCurrentId] = useState(
+      () => initialHistory?.workflow.id ?? loadWorkflows()[0].id,
+    ),
     [selected, setSelected] = useState(initialHistory?.workflow.steps[0]?.id ?? 'triage'),
     [page, setPage] = useState('workspace'),
     [tab, setTab] = useState('Flow'),
@@ -373,6 +376,10 @@ export default function Workspace() {
             <Network size={15} />
             Workspace
           </button>
+          <button className={page === 'live' ? 'active' : ''} onClick={() => setPage('live')}>
+            <Braces size={15} />
+            Live studio
+          </button>
           <button
             className={page === 'connections' ? 'active' : ''}
             onClick={() => {
@@ -399,7 +406,16 @@ export default function Workspace() {
           connections, and live runs. <button onClick={() => void refresh()}>Retry</button>
         </div>
       )}
-      {page === 'connections' ? (
+      {page === 'live' ? (
+        <LiveStudio
+          key={workflow.id}
+          workflow={workflow}
+          onSave={commit}
+          locked={locked}
+          onOpenWorkflow={switchWorkflow}
+          onEdit={() => setPage('workspace')}
+        />
+      ) : page === 'connections' ? (
         <Connections connections={connections} provider={provider} onRefresh={refresh} />
       ) : page === 'runs' ? (
         <section className="runs-page">
@@ -442,7 +458,8 @@ export default function Workspace() {
                       <button
                         onClick={() => {
                           setHistoryView(r);
-                          if (workflows.some((item) => item.id === r.workflow.id)) setCurrentId(r.workflow.id);
+                          if (workflows.some((item) => item.id === r.workflow.id))
+                            setCurrentId(r.workflow.id);
                           setSelected(r.workflow.steps[0]?.id ?? 'input');
                           setPage('workspace');
                         }}
