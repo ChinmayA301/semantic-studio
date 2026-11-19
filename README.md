@@ -12,6 +12,8 @@ The [event-driven extensions brief](docs/EVENT_DRIVEN_EXTENSIONS.md) connects th
 
 The [micro-app host](micro-host/README.md) publishes self-contained HTML apps with a share link, shared SQLite state and automatic expiry. It runs locally or as a standalone container with persistent storage.
 
+**GTA Creator Desk** puts the creator behavior experiment into a playable app. Make a fictional news card or build a recurring GTA VI criminal dossier from gameplay. Launch it from **Starting points**. [Creator desk source and build guide](micro-apps/gta/README.md).
+
 ## Run locally
 
 Requires Node.js 24, npm and optionally Make. Demo runs, the compiler lab, and local SQLite reads require no API key. Free-form prompting and live agent execution require a configured model; see [model setup](docs/WORKSPACE.md#configure-ai-prompting-and-agents).

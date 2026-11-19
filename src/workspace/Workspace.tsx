@@ -771,6 +771,10 @@ export default function Workspace() {
               )}
               <div className="prompt-examples">
                 <h3>Starting points</h3>
+                <button onClick={() => window.location.assign('/creator/')}>
+                  <span>GTA Creator Desk</span>
+                  <ChevronRight size={14} />
+                </button>
                 {defaults.map((w) => (
                   <button
                     disabled={locked}

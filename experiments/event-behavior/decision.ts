@@ -40,7 +40,7 @@ export type DomainEvent = {
   data: unknown;
 };
 
-const eventEnvelope = {
+export const eventEnvelope = {
   type: 'object',
   properties: {
     id: { type: 'string', minLength: 1, maxLength: 128 },

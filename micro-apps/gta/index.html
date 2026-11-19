@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>GTA Creator Desk • Semantic Studio</title>
+    <!-- creator:style -->
+  </head>
+  <body>
+    <!-- An Operate surface in the Semantic Studio workbench. A two-column editing desk puts real
+     export previews next to the controls. The fictional printed artifacts carry their own identity. -->
+    <header class="top">
+      <a href="/" id="back">Semantic Studio</a><span>Creator experiments</span
+      ><span class="fiction">Fictional fan project</span>
+    </header>
+    <main>
+      <header class="mast">
+        <h1>GTA Creator Desk<span>.</span></h1>
+        <p>
+          Turn your GTA VI gameplay into a fictional front page or a criminal record worth sharing.
+        </p>
+      </header>
+      <nav class="switch" aria-label="Creator mode">
+        <button type="button" id="news" aria-pressed="true">Breaking News</button>
+        <button type="button" id="records" aria-pressed="false">Criminal Records</button>
+      </nav>
+      <div class="workbench">
+        <section class="edit" aria-labelledby="form-title">
+          <header class="section-title">
+            <h2 id="form-title">Write the bulletin</h2>
+            <button type="button" class="plain" id="example">Use example</button>
+          </header>
+          <form id="composer">
+            <label for="alias" id="alias-label">Creator credit</label>
+            <input id="alias" maxlength="32" value="Nico Nightshift" required autocomplete="off" />
+            <div id="profile-tools" hidden>
+              <button type="button" class="plain" id="new-profile">New profile</button
+              ><label for="saved-profile">Saved profiles</label
+              ><select id="saved-profile"></select>
+            </div>
+            <div class="pair">
+              <div id="district-field">
+                <label for="district">District</label
+                ><select id="district">
+                  <option>Oceanfront</option>
+                  <option>Downtown</option>
+                  <option>Marina</option>
+                  <option>Industrial district</option>
+                </select>
+              </div>
+              <div>
+                <label for="category">Gameplay moment</label
+                ><select id="category">
+                  <option value="traffic">Traffic chaos</option>
+                  <option value="chase">Wild chase</option>
+                  <option value="stunt">Impossible stunt</option>
+                  <option value="mayhem">Public spectacle</option>
+                </select>
+              </div>
+            </div>
+            <div class="label-row">
+              <label for="description">What happened?</label><span id="count">0 / 240</span>
+            </div>
+            <textarea id="description" rows="4" minlength="8" maxlength="240" required></textarea>
+            <label for="image" id="image-label">Gameplay image <span>optional</span></label>
+            <input id="image" type="file" accept="image/png,image/jpeg,image/webp" />
+            <div class="form-actions">
+              <button class="primary" id="create">Generate bulletin</button
+              ><button type="button" class="plain" id="reset-image" hidden>Remove image</button>
+            </div>
+            <p id="status" role="status"></p>
+          </form>
+        </section>
+        <section class="output" aria-labelledby="preview-heading">
+          <div class="section-title">
+            <h2 id="preview-heading">Card preview</h2>
+            <span id="badge">Sample bulletin</span>
+          </div>
+          <div id="formats" class="formats" hidden aria-label="Record format">
+            <button type="button" data-format="poster" aria-pressed="true">Wanted poster</button>
+            <button type="button" data-format="record" aria-pressed="false">Arrest record</button>
+            <button type="button" data-format="mugshot" aria-pressed="false">Mugshot</button>
+          </div>
+          <div class="stage">
+            <canvas
+              id="card"
+              width="1080"
+              height="1350"
+              role="img"
+              aria-label="Fictional card preview"
+            ></canvas>
+          </div>
+          <p class="card-caption" id="caption"></p>
+          <div class="exports">
+            <button type="button" class="primary" id="download">Download PNG</button
+            ><button type="button" id="remix">Remix link</button>
+          </div>
+          <label id="link-label" hidden
+            >Share this bulletin for remixing<input id="link" readonly
+          /></label>
+          <details class="trace">
+            <summary>Semantic Studio trace</summary>
+            <ol id="trace"></ol>
+          </details>
+        </section>
+        <section id="dossier" hidden>
+          <h3>Arrest history <span id="incident-count"></span></h3>
+          <ol id="history"></ol>
+          <h3>Most wanted <span>On this device</span></h3>
+          <ol id="leaderboard"></ol>
+          <div class="archive">
+            <button type="button" id="save-record">Export records</button
+            ><label class="import" for="load-record">Import records</label
+            ><input
+              id="load-record"
+              type="file"
+              accept="application/json,.json"
+              class="visually-hidden"
+            />
+          </div>
+        </section>
+      </div>
+      <footer>Fan-made parody. Fictional gameplay only. Unaffiliated with Rockstar Games.</footer>
+    </main>
+    <!-- creator:script -->
+  </body>
+</html>

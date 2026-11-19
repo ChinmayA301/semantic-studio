@@ -25,4 +25,4 @@ window.addEventListener('message', async (event) => {
     );
   }
 });
-frame.src = location.pathname + '/page';
+frame.src = location.pathname + '/page' + (location.hash.startsWith('#remix=') ? location.hash : '');

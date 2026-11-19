@@ -55,9 +55,9 @@ test('publish, collaborate, restart, close and expire isolated apps', async (t) 
     second = await publish({ ttlSeconds: 5, html: 'a'.repeat(150000) });
   assert.notEqual(poll, second);
   assert.equal((await request('/apps', 'POST', { html }, true)).status, 409);
-  assert.match(await (await request(poll)).text(), /sandbox="allow-scripts"/);
+  assert.match(await (await request(poll)).text(), /sandbox="allow-scripts allow-downloads"/);
   const page = await request(poll + '/page');
-  assert.match(page.headers.get('content-security-policy'), /sandbox allow-scripts;/);
+  assert.match(page.headers.get('content-security-policy'), /sandbox allow-scripts allow-downloads;/);
   assert.match(await page.text(), /window.studioDB =/);
   const vote = { revision: 0, state: { votes: [1, 0, 0] } };
   const responses = await Promise.all([

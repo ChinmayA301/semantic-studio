@@ -129,7 +129,7 @@ export function openHost({ path, token, now = Date.now, capacity = 100 }) {
       if (resource === 'page') {
         res.setHeader(
           'Content-Security-Policy',
-          "sandbox allow-scripts; default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; frame-ancestors 'self'",
+          "sandbox allow-scripts allow-downloads; default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; base-uri 'none'; form-action 'none'; frame-ancestors 'self'",
         );
         return send(
           200,
@@ -143,7 +143,7 @@ export function openHost({ path, token, now = Date.now, capacity = 100 }) {
       );
       return send(
         200,
-        `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Shared micro-app</title><style>body{margin:0}iframe{display:block;width:100%;height:100dvh;border:0}</style><iframe title="Shared application" sandbox="allow-scripts"></iframe><script src="/bridge.js"></script></html>`,
+        `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Shared micro-app</title><style>body{margin:0}iframe{display:block;width:100%;height:100dvh;border:0}</style><iframe title="Shared application" sandbox="allow-scripts allow-downloads"></iframe><script src="/bridge.js"></script></html>`,
         'text/html; charset=utf-8',
       );
     } catch (error) {

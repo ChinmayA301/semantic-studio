@@ -9,6 +9,7 @@
     "preview": "vite preview --host 127.0.0.1",
     "schema:types": "node --import tsx scripts/schema-types.ts",
     "test": "node --import tsx --test tests/*.test.ts && npm run test:micro-host",
+    "micro:build:gta": "node --import tsx scripts/export-gta-creator.ts",
     "micro:host": "node micro-host/start.mjs",
     "micro:manage": "node micro-host/manage.mjs",
     "test:micro-host": "node --test micro-host/service.test.mjs",
