@@ -8,6 +8,8 @@ The original deterministic compiler and benchmark editor remain available as the
 
 The research question is: **Can programming move from directly writing implementation toward manipulating typed executable meaning?** This repository is a new local prototype. It does not depend on, modify, or build on `viz-dev`.
 
+The [event-driven extensions brief](docs/EVENT_DRIVEN_EXTENSIONS.md) connects the compiler and Studio workspace to independent creator micro-apps, Weekend, Connect, and logistics. The runnable reference experiment exercises one event-to-state contract across three domains using `npm run experiment:events`.
+
 ## Run locally
 
 Requires Node.js 24, npm and optionally Make. Demo runs, the compiler lab, and local SQLite reads require no API key. Free-form prompting and live agent execution require a configured model; see [model setup](docs/WORKSPACE.md#configure-ai-prompting-and-agents).

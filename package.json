@@ -9,6 +9,7 @@
     "preview": "vite preview --host 127.0.0.1",
     "schema:types": "node --import tsx scripts/schema-types.ts",
     "test": "node --import tsx --test tests/*.test.ts",
+    "experiment:events": "node --import tsx scripts/event-behavior.ts",
     "benchmark": "node --import tsx scripts/benchmark.ts",
     "benchmark:change": "node --import tsx scripts/benchmark.ts change",
     "benchmark:roundtrip": "node --import tsx scripts/benchmark.ts roundtrip",

@@ -16,3 +16,6 @@ User brief explicitly requests a restrained technical graph editor, without a gl
 The supplied build handoff is authoritative. Results must derive from reproducible committed benchmark artifacts. No logos, testimonials, or commercial claims supplied.
 ## Assumptions
 Light work surface for extended daytime desktop use; responsive inspection on narrow screens. Audience inferred from the research and engineer success criteria in the handoff.
+
+## Related research
+The [event-driven extensions brief](docs/EVENT_DRIVEN_EXTENSIONS.md) records the creator micro-app thesis, Weekend coordination PWA, and Connect direction. Semantic Studio supplies the candidate contracts, policy evaluation, and inspection tools. Each product retains its own experience, data, permissions, and release path. The shared behavior model remains a research hypothesis until it saves measurable work across independent implementations.
