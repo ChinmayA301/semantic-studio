@@ -10,6 +10,8 @@ The research question is: **Can programming move from directly writing implement
 
 The [event-driven extensions brief](docs/EVENT_DRIVEN_EXTENSIONS.md) connects the compiler and Studio workspace to independent creator micro-apps, Weekend, Connect, and logistics. The runnable reference experiment exercises one event-to-state contract across three domains using `npm run experiment:events`.
 
+The [micro-app host](micro-host/README.md) publishes self-contained HTML apps with a share link, shared SQLite state and automatic expiry. It runs locally or as a standalone container with persistent storage.
+
 ## Run locally
 
 Requires Node.js 24, npm and optionally Make. Demo runs, the compiler lab, and local SQLite reads require no API key. Free-form prompting and live agent execution require a configured model; see [model setup](docs/WORKSPACE.md#configure-ai-prompting-and-agents).

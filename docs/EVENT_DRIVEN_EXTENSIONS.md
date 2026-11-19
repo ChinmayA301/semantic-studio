@@ -2,6 +2,8 @@
 
 This brief combines the event-driven micro-app thesis in Project Memory 02 with the Weekend, Connect, and logistics directions in Handoff 3. The recommendation is to use Semantic Studio as a **workbench for authoring and verifying behavior**, and to test a small portable decision contract across products. Each product owns its interface, deployment, data, and authority to act. A shared runtime earns its place only if two independent products need the same execution guarantees.
 
+The first hosting extension is a [deployable micro-app service](../micro-host/README.md). It gives each published HTML app a separate shared document, a link, a finish credential, and an expiry. A Weekend poll exercises this anonymous hosting model. Persistent private groups and enterprise actions retain their own identity and storage requirements.
+
 ## Four product directions
 
 | Product | User value and operating model | Candidate reuse | Product-owned capabilities |

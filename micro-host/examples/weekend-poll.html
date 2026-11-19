@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Weekend vote</title>
+<style>
+  :root{color-scheme:light;font-family:system-ui,sans-serif;color:#22362d;background:#f4f6ef}
+  main{max-width:34rem;margin:8vh auto;padding:1.5rem}h1{line-height:1.12;font-size:2.4rem}
+  button{display:flex;align-items:center;justify-content:space-between;padding:1rem;width:100%;border:1px solid #b6c7b7;background:white;color:inherit;font:inherit;border-radius:.5rem;margin:.65rem 0;cursor:pointer}
+  button:hover,button:focus-visible{background:#e2eddf}output{font-variant-numeric:tabular-nums}
+</style>
+<main><h1>What should we do this weekend?</h1><p>Pick a plan to add a vote. Everyone with this link can see the totals.</p>
+<div id="choices"></div><p id="status" role="status"></p></main>
+<!-- studio:db -->
+<script>
+const labels = ['Movie night', 'Picnic in the park', 'Board games'];
+const choices = document.querySelector('#choices');
+const status = document.querySelector('#status');
+let revision = -1;
+function count(state, i) {
+  const n = state.votes?.[i];
+  return Number.isSafeInteger(n) && n >= 0 && n < Number.MAX_SAFE_INTEGER ? n : 0;
+}
+function render(snapshot) {
+  if (snapshot.revision < revision) return;
+  revision = snapshot.revision;
+  choices.querySelectorAll('output').forEach((out, i) => { out.value = String(count(snapshot.state, i)); });
+}
+async function vote(i) {
+  choices.querySelectorAll('button').forEach(button => { button.disabled = true; });
+  try {
+    for (let attempt = 0; attempt < 3; attempt++) {
+      const current = await studioDB.read();
+      const votes = labels.map((_, index) => count(current.state, index));
+      votes[i]++;
+      try {
+        render(await studioDB.write(current.revision, { votes }));
+        status.textContent = 'Vote added.'; return;
+      } catch (error) {
+        if (error.status !== 409 || attempt === 2) throw error;
+      }
+    }
+  } catch (error) { status.textContent = error.message; }
+  finally { choices.querySelectorAll('button').forEach(button => { button.disabled = false; }); }
+}
+labels.forEach((label, i) => {
+  const button = document.createElement('button');
+  button.append(label, document.createElement('output'));
+  button.onclick = () => vote(i);
+  choices.append(button);
+});
+async function refresh() {
+  try { render(await studioDB.read()); }
+  catch (error) { status.textContent = error.message; }
+}
+refresh(); setInterval(() => { if (!document.hidden) refresh(); }, 3000);
+</script>
+</html>
