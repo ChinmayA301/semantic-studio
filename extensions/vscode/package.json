@@ -1,0 +1,44 @@
+{
+  "name": "semantic-studio",
+  "displayName": "Semantic Studio",
+  "description": "Open decision graphs for your GitHub projects in your local Semantic Studio workspace.",
+  "version": "0.1.1",
+  "publisher": "chinmaya301",
+  "private": true,
+  "engines": {
+    "vscode": "^1.95.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "main": "./extension.cjs",
+  "extensionKind": [
+    "ui"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ChinmayA301/semantic-studio.git"
+  },
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": false
+    },
+    "virtualWorkspaces": {
+      "supported": false
+    }
+  },
+  "contributes": {
+    "commands": [
+      {
+        "command": "semanticStudio.openWorkspace",
+        "title": "Open Workspace",
+        "category": "Semantic Studio"
+      },
+      {
+        "command": "semanticStudio.openRepository",
+        "title": "Open Current GitHub Repository",
+        "category": "Semantic Studio"
+      }
+    ]
+  }
+}

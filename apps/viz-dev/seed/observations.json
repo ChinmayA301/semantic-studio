@@ -1,0 +1,72 @@
+{
+  "version": 1,
+  "generated_at": "2026-08-13T00:00:00Z",
+  "basis": "hand_authored_fixture",
+  "observations": [
+    {
+      "id": "obs_001",
+      "capability_id": "cap.freight.exception.documentation_late",
+      "kind": "decision_ran_too_late",
+      "node_id": "n1",
+      "signal": null,
+      "count": 41,
+      "window_days": 60,
+      "first_seen": "2026-06-14",
+      "last_seen": "2026-08-11",
+      "observed_value": null,
+      "sample_shipment_ids": ["MERI-5779-GEM-NOR", "CILI-5311-GEM-NOR", "AEGE-4305-GEM-NOR"]
+    },
+    {
+      "id": "obs_002",
+      "capability_id": "cap.freight.exception.documentation_late",
+      "kind": "threshold_overridden_down",
+      "node_id": "n5",
+      "signal": null,
+      "count": 23,
+      "window_days": 60,
+      "first_seen": "2026-06-19",
+      "last_seen": "2026-08-09",
+      "observed_value": 0.55,
+      "sample_shipment_ids": ["MARM-4789-GEM-NOR", "PONT-4008-GEM-NOR"]
+    },
+    {
+      "id": "obs_003",
+      "capability_id": "cap.freight.exception.documentation_late",
+      "kind": "stale_binding_relied_on",
+      "node_id": "n5",
+      "signal": "shipper.responsiveness_score",
+      "count": 74,
+      "window_days": 60,
+      "first_seen": "2026-06-13",
+      "last_seen": "2026-08-12",
+      "observed_value": null,
+      "sample_shipment_ids": ["ANAT-5511-AMB-NEW", "LEVA-5246-MER-HOU", "MARM-4915-MER-CHA"]
+    },
+    {
+      "id": "obs_004",
+      "capability_id": "cap.freight.exception.documentation_late",
+      "kind": "step_skipped_by_operator",
+      "node_id": "n4",
+      "signal": null,
+      "count": 18,
+      "window_days": 60,
+      "first_seen": "2026-06-22",
+      "last_seen": "2026-08-05",
+      "observed_value": null,
+      "sample_shipment_ids": ["MERI-5779-GEM-NOR"]
+    },
+    {
+      "id": "obs_005",
+      "capability_id": "cap.freight.exception.vessel_delay_eta_slip",
+      "kind": "threshold_overridden_up",
+      "node_id": "n2",
+      "signal": null,
+      "count": 12,
+      "window_days": 60,
+      "first_seen": "2026-07-02",
+      "last_seen": "2026-08-10",
+      "observed_value": 0.75,
+      "sample_shipment_ids": ["MARM-4789-GEM-NOR"]
+    }
+  ]
+}

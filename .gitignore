@@ -9,3 +9,15 @@ test-results/
 .env
 .env.*
 !.env.example
+
+# Private state, per-run checkouts and observed data
+apps/repositories/
+apps/live-copies/
+apps/repository/*.sqlite*
+apps/repository/projects/
+apps/repository/.team-owner
+apps/repository/.verify-owner
+apps/repository/visual-requests.json
+**/__pycache__/
+**/.venv/
+*.pyc

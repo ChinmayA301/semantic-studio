@@ -1,0 +1,21 @@
+{
+  "$comment": "The scripted demo, as data. `make verify` replays exactly these edits and regenerates every number spoken in the walkthrough, so a figure in the README that nobody can reproduce is a failing build rather than an embarrassment on stage.",
+  "capability_id": "cap.freight.exception.documentation_late",
+  "baseline_note": "As shipped: the documentation check runs when the container arrives.",
+  "steps": [
+    {
+      "id": "proactive_check",
+      "narration": "Move the check to T-72h with a T-48h recheck, weight time pressure higher, and drop the escalation threshold.",
+      "edit": {
+        "node_id": "n5",
+        "schedule": [
+          { "node_id": "n1", "at": 72 },
+          { "node_id": "n4", "at": 48 }
+        ],
+        "weights": { "shipment.hours_to_lfd": 0.35 },
+        "thresholds": { "escalate_above": 0.55 },
+        "change_note": "Check documents before the vessel arrives, not after."
+      }
+    }
+  ]
+}

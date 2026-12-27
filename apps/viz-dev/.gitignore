@@ -1,0 +1,14 @@
+node_modules/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+backend/static/
+frontend/dist/
+.DS_Store
+.env
+
+# agent/editor tooling, not project source
+.claude/
+docs/VIDEO_SCRIPT.md

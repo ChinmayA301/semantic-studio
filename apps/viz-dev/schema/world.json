@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "$comment": "Assumptions the INTERPRETER makes, kept as data so they can be read without opening code — and so `sim/` can use them without importing the generator. These are models, not findings: they are named in DATA_MODEL.md §0 and LIMITATIONS.md #3 as the softest part of the build.",
+  "response_model": {
+    "$comment": "sim/effects.py. What an outreach action does to a shipper. Fully deterministic — no draws at replay time — which is what makes byte-identical reruns structural rather than a matter of seeding. No constant here was fitted to an outcome; they were chosen for plausibility before any simulation was run.",
+    "base_lag_hours": 6.0,
+    "responsiveness_lag_hours": 40.0,
+    "responsiveness_exponent": 1.5,
+    "ignores_first_ask_below": 0.35,
+    "human_chase_responsiveness": 0.85,
+    "notes": [
+      "response_lag(r) = base + responsiveness_lag * (1 - r)^exponent, on the OBSERVED r, so a stale responsiveness binding mispredicts the lag and the error propagates into the outcome rather than being cosmetic.",
+      "A document can never be obtained before it exists. That is the only hard constraint, and it is what bounds the headline result.",
+      "A human chase reaches the shipper at the lag of a highly responsive account regardless of their score — a person on the phone in Istanbul outperforms an email — and is not ignored."
+    ]
+  },
+  "outcome_model": {
+    "$comment": "sim/world.py. Terminal physics: documents to entry filing to CBP release to drayage pickup to demurrage.",
+    "demurrage_tiers": [
+      {
+        "from_day": 1,
+        "to_day": 4,
+        "rate_usd": 160.0
+      },
+      {
+        "from_day": 5,
+        "to_day": 9,
+        "rate_usd": 230.0
+      },
+      {
+        "from_day": 10,
+        "to_day": null,
+        "rate_usd": 285.0
+      }
+    ],
+    "demurrage_day_cap": 30
+  },
+  "materiality": {
+    "$comment": "A confusion matrix against the realized consequence, over the population the trigger actually selected. An earlier version keyed these off slip thresholds, which stopped working once the interpreter honoured the trigger: with a 24-hour trigger a sub-12-hour slip can never be evaluated, so false_escalations was structurally always zero and the trade-off the second capability exists to show became invisible.",
+    "missed_escalation": "triggered, not escalated, and incurred demurrage",
+    "false_escalation": "triggered, escalated, and incurred no demurrage",
+    "min_demurrage_days": 1
+  }
+}

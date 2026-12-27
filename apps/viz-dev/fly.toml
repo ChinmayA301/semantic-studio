@@ -1,0 +1,51 @@
+# Fly.io deployment. One process, one port, no external database — the seed is baked into the
+# image, so there is no migration step and no first-run generation.
+#
+#   fly launch --no-deploy --copy-config    (once, to create the app under your account)
+#   fly deploy --ha=false
+#
+# --ha=false is load-bearing, not an optimization. `fly deploy` defaults to launching a spare
+# machine for zero-downtime rollouts, and Fly does not route a session's cookie back to the
+# same machine — the session overlay is in-memory and per-process (see the [[vm]] comment
+# below), so a second machine means roughly half of all requests land on a machine that has
+# never seen the visitor's edit. It looks exactly like a silently broken deploy: the delta
+# panel reports before == after because there is nothing to diff. `fly scale count 1` recovers
+# from it after the fact; `--ha=false` prevents it from happening on the next deploy.
+#
+# Nothing here needs secrets. MOCK_LLM=1 is the default, so the demo runs with no API key and
+# makes no outbound network calls at all.
+
+app = "visual-ops-os"
+primary_region = "iad"
+
+[build]
+  dockerfile = "Dockerfile"
+
+[build.args]
+  BUILD_SHA = "unknown"          # override with: fly deploy --build-arg BUILD_SHA=$(git rev-parse --short HEAD)
+
+[env]
+  PORT = "8000"
+  MOCK_LLM = "1"
+  VOS_ADAPTER = "synthetic"      # the public demo is synthetic-only; imported data is never deployed
+
+[http_service]
+  internal_port = 8000
+  force_https = true
+  auto_stop_machines = "suspend"
+  auto_start_machines = true
+  min_machines_running = 0       # a demo nobody is looking at should cost nothing
+
+  [[http_service.checks]]
+    grace_period = "10s"
+    interval = "30s"
+    timeout = "5s"
+    method = "GET"
+    path = "/api/health"
+
+[[vm]]
+  # The session overlay is in-memory and process-local, so a single machine keeps a visitor's
+  # edits reachable across requests. Scaling out would need shared session state, which this
+  # prototype deliberately does not have.
+  size = "shared-cpu-1x"
+  memory = "512mb"

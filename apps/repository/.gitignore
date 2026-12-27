@@ -1,0 +1,8 @@
+.env
+node_modules/
+projects/
+stack.sqlite*
+org.sqlite*
+.team-owner
+.verify-owner
+visual-requests.json

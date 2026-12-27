@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Semantic Studio · Freight operations</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <!-- The workspace brings the original typed workflow, activity and shipment replay into one view. Its light materials and compact controls carry over from Visual OS. On desktop the prompt and activity are adjacent to the graph and comparison. The signature interaction is the same rule lighting up as a confirmed agent edit and as an observed runtime step. -->
+  <header class="topbar">
+    <div class="brand"><span class="logo" aria-hidden="true"><i></i><i></i><i></i><i></i></span><strong>Semantic Studio</strong></div>
+    <div class="top-actions"><span class="connection" id="connection"><i></i> Connecting</span><button id="repo-open" class="button quiet" type="button">GitHub repository</button></div>
+  </header>
+
+  <main class="shell">
+    <header class="context">
+      <div><div class="breadcrumbs"><span>Workspace</span><span aria-hidden="true">/</span><span>Visual Operations OS</span></div><h1>Freight exception workflow</h1><p>Build and run the document escalation decision from a shared, typed definition.</p></div>
+      <div class="revision"><span>Active revision</span><code id="revision">—</code></div>
+    </header>
+
+    <div class="workspace">
+      <aside class="agent panel" aria-labelledby="agent-title">
+        <header class="panel-head"><h2 id="agent-title">Build with an agent</h2></header>
+        <form id="prompt-form" class="prompt-form">
+          <label for="prompt">What should change?</label>
+          <textarea id="prompt" name="prompt" required maxlength="1500" rows="5">Lower the ordinary escalation threshold from 0.70 to 0.55. Add one synthetic missing-ISF verification case. Preserve mandatory human escalation when ISF is missing, and keep outreach policy unchanged.</textarea>
+          <div class="compose-actions"><label class="sr-only" for="provider">Model provider</label><select id="provider" name="provider" aria-label="Model provider"><option value="demo">Saved demo</option></select><button class="button primary" id="build" type="submit">Build draft <span aria-hidden="true">↗</span></button></div>
+          <p class="field-note" id="provider-note">Uses a saved proposal for the freight demonstration.</p>
+        </form>
+        <div class="samples" aria-label="Saved demonstration">
+          <button id="broad" class="text-button" type="button">Load overbroad draft</button>
+          <button id="reset" class="text-button muted" type="button">Reset demo</button>
+        </div>
+        <section class="activity" aria-labelledby="activity-title">
+          <header><h3 id="activity-title">Activity</h3><span class="pill mild">Live</span></header>
+          <ol id="events" class="event-list" aria-live="polite" aria-relevant="additions"></ol>
+        </section>
+      </aside>
+
+      <div class="work">
+        <section class="panel flow" aria-labelledby="flow-title">
+          <header class="panel-head"><div><h2 id="flow-title">Intent graph</h2><p>Select a block to inspect its contract or edit its typed fields.</p></div><span class="pill mild" id="graph-status">Active definition</span></header>
+          <div class="graph" id="graph" aria-label="Executable workflow blocks"></div>
+          <div class="inspector" id="inspector"></div>
+        </section>
+
+        <section class="panel review" aria-labelledby="review-title">
+          <header class="panel-head"><div><h2 id="review-title">Review and replay</h2><p id="review-subtitle">Run baseline and draft on the same shipment.</p></div><div class="review-actions"><button class="button quiet" type="button" id="replay" disabled>Replay cases</button><button class="button primary" type="button" id="accept" disabled>Accept revision</button></div></header>
+          <div id="checks" class="checks"></div>
+          <div class="fixture-row"><label for="fixture">Shipment fixture</label><select id="fixture"></select><span class="pill mild">Synthetic data</span></div>
+          <div id="preview" class="preview"></div>
+        </section>
+      </div>
+    </div>
+    <p class="sr-only" id="status" role="status" aria-live="polite"></p>
+    <div id="notice" class="notice" role="alert" hidden></div>
+  </main>
+
+  <dialog id="repo-dialog">
+    <form id="repo-form">
+      <header class="dialog-head"><div><h2>Connect a GitHub repository</h2><p>Inspect the pinned revision and its file tree alongside the workflow.</p></div><button type="button" id="repo-close" class="button quiet">Close</button></header>
+      <label for="repo-url">GitHub URL</label>
+      <div class="repo-controls"><input required id="repo-url" placeholder="https://github.com/owner/repository" autocomplete="off" type="url"><button class="button primary" type="submit">Inspect</button></div>
+      <p id="repo-status" class="field-note" role="status"></p>
+      <div id="repo-result"></div>
+    </form>
+  </dialog>
+</body>
+</html>

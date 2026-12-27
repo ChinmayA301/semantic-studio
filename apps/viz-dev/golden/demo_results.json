@@ -1,0 +1,183 @@
+{
+  "basis": "full dataset \u00b7 2,000 shipments",
+  "capability_id": "cap.freight.exception.documentation_late",
+  "dataset": {
+    "dgp_version": 4,
+    "n": 2000,
+    "params_hash": "fc66f3b6c115bfdb",
+    "seed": 20260809
+  },
+  "delta": {
+    "demurrage_cost": {
+      "after": 126814.35,
+      "before": 128777.2,
+      "change": -1962.85,
+      "pct": -1.5242
+    },
+    "demurrage_days": {
+      "after": 576,
+      "before": 585,
+      "change": -9,
+      "pct": -1.5385
+    },
+    "doc_hold_rate": {
+      "after": 0.085,
+      "before": 0.1525,
+      "change": -0.0675,
+      "pct": -44.2623
+    },
+    "doc_holds": {
+      "after": 170,
+      "before": 305,
+      "change": -135,
+      "pct": -44.2623
+    },
+    "escalations": {
+      "after": 21,
+      "before": 14,
+      "change": 7,
+      "pct": 50.0
+    },
+    "false_escalations": {
+      "after": 21,
+      "before": 14,
+      "change": 7,
+      "pct": 50.0
+    },
+    "missed_escalations": {
+      "after": 100,
+      "before": 100,
+      "change": 0,
+      "pct": 0.0
+    },
+    "outreach_actions": {
+      "after": 484,
+      "before": 319,
+      "change": 165,
+      "pct": 51.7241
+    },
+    "premature_outreach": {
+      "after": 154,
+      "before": 92,
+      "change": 62,
+      "pct": 67.3913
+    },
+    "triggered": {
+      "after": 2000,
+      "before": 2000,
+      "change": 0,
+      "pct": 0.0
+    },
+    "wasted_outreach": {
+      "after": 205,
+      "before": 135,
+      "change": 70,
+      "pct": 51.8519
+    }
+  },
+  "estimator": "Off-policy evaluation \u00b7 open-box replay",
+  "grading": {
+    "graded": 7,
+    "misses": 3,
+    "rows": {
+      "demurrage_cost": {
+        "ci_high": 0.0,
+        "ci_low": -6536.25,
+        "establishes_effect": false,
+        "forecast": 37.5038,
+        "grade": "overstated",
+        "realized": -2178.75
+      },
+      "demurrage_days": {
+        "ci_high": 0,
+        "ci_low": -30,
+        "establishes_effect": false,
+        "forecast": 0.1737,
+        "grade": "overstated",
+        "realized": -10
+      },
+      "doc_holds": {
+        "ci_high": -13,
+        "ci_low": -30,
+        "establishes_effect": true,
+        "forecast": -19.8028,
+        "grade": "consistent",
+        "realized": -21
+      },
+      "escalations": {
+        "ci_high": 5,
+        "ci_low": 0,
+        "establishes_effect": false,
+        "forecast": 0.8685,
+        "grade": "consistent",
+        "realized": 2
+      },
+      "outreach_actions": {
+        "ci_high": 28,
+        "ci_low": 11,
+        "establishes_effect": true,
+        "forecast": 25.3615,
+        "grade": "consistent",
+        "realized": 19
+      },
+      "premature_outreach": {
+        "ci_high": 7,
+        "ci_low": 0,
+        "establishes_effect": false,
+        "forecast": 10.2488,
+        "grade": "overstated",
+        "realized": 3
+      },
+      "wasted_outreach": {
+        "ci_high": 14,
+        "ci_low": 0,
+        "establishes_effect": false,
+        "forecast": 10.9437,
+        "grade": "consistent",
+        "realized": 7
+      }
+    },
+    "underpowered": 5
+  },
+  "stages": [
+    {
+      "behavior_tests": "11/11 PASS",
+      "id": "baseline",
+      "intent_version": 1,
+      "metrics": {
+        "demurrage_cost": 128777.2,
+        "demurrage_days": 585,
+        "doc_hold_rate": 0.1525,
+        "doc_holds": 305,
+        "escalations": 14,
+        "false_escalations": 14,
+        "missed_escalations": 100,
+        "outreach_actions": 319,
+        "premature_outreach": 92,
+        "triggered": 2000,
+        "wasted_outreach": 135
+      },
+      "narration": "As shipped: the documentation check runs when the container arrives."
+    },
+    {
+      "behavior_tests": "9/11 PASS",
+      "id": "proactive_check",
+      "intent_version": 2,
+      "metrics": {
+        "demurrage_cost": 126814.35,
+        "demurrage_days": 576,
+        "doc_hold_rate": 0.085,
+        "doc_holds": 170,
+        "escalations": 21,
+        "false_escalations": 21,
+        "missed_escalations": 100,
+        "outreach_actions": 484,
+        "premature_outreach": 154,
+        "triggered": 2000,
+        "wasted_outreach": 205
+      },
+      "narration": "Move the check to T-72h with a T-48h recheck, weight time pressure higher, and drop the escalation threshold.",
+      "tier": 1
+    }
+  ]
+}

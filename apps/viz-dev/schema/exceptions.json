@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "$comment": "Exception DETECTION rules. An exception is something that happened to a container; an intent graph is how the company responds to it. Keeping them apart means the board's counts do not move when someone edits a workflow. Rules use the one expression grammar and resolve through schema/signals.json — one grammar, one registry, drawn in the right place. See DATA_MODEL.md §1 (M3 correction).",
+
+  "exceptions": [
+    {
+      "id": "exc.documentation_late",
+      "name": "Documentation Late",
+      "capability_id": "cap.freight.exception.documentation_late",
+      "depth": "authored",
+      "detect": "docs.missing_at_arrival > 0",
+      "definition": "At least one entry-critical document (ISF, commercial invoice, packing list, certificate of origin) had not been received when the vessel arrived.",
+      "reconciles_with": "doc_holds",
+      "$comment": "Asserted at M7 to equal baseline doc_holds under the v1 graph, which checks documents at arrival — the same instant as this rule."
+    },
+    {
+      "id": "exc.vessel_delay",
+      "name": "Vessel Delay & ETA Slip",
+      "capability_id": "cap.freight.exception.vessel_delay_eta_slip",
+      "depth": "authored",
+      "detect": "shipment.eta_slip_hours >= 24",
+      "definition": "Actual arrival moved a full day or more from the schedule the consignee was given. Materiality threshold matches the capability trigger — one threshold, one meaning."
+    },
+    {
+      "id": "exc.customs_hold",
+      "name": "Customs / Exam Hold",
+      "capability_id": null,
+      "depth": "thin",
+      "detect": "exam.hold == true or pga.hold == true",
+      "definition": "CBP selected the container for examination (CET, VACIS or intensive), or a partner government agency placed a hold."
+    },
+    {
+      "id": "exc.demurrage_risk",
+      "name": "Demurrage Risk",
+      "capability_id": null,
+      "depth": "thin",
+      "detect": "demurrage.headroom_hours < 24",
+      "definition": "Even with entry filed the moment the vessel arrived and every document in hand, the container has under a day of slack before Last Free Day. Deliberately independent of documentation status, so this card counts structural exposure rather than doubling the Documentation Late card."
+    },
+    {
+      "id": "exc.damaged_cargo",
+      "name": "Damaged Cargo",
+      "capability_id": null,
+      "depth": "thin",
+      "detect": "cargo.damage_reported == true",
+      "definition": "Damage reported at discharge or on delivery."
+    },
+    {
+      "id": "exc.invoice_mismatch",
+      "name": "Invoice / Charge Mismatch",
+      "capability_id": null,
+      "depth": "thin",
+      "detect": "billing.charge_variance_pct > 5.0 or billing.charge_variance_pct < -5.0",
+      "definition": "Carrier or terminal charges differ from the quoted rate by more than 5%."
+    }
+  ]
+}

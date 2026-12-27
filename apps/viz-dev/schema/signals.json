@@ -1,0 +1,383 @@
+{
+  "version": 1,
+  "$comment": "Logical signal registry. The interpreter resolves every identifier through this file and NEVER names a database column in source — which is how sim/ stays free of DGP vocabulary while still reading DGP-produced columns (DATA_MODEL.md §1). Adding a signal is a data change. `staleness_condition` names the fallback enum value that represents THIS signal going stale, so the level-4 lint can tell 'this node declares a fallback' from 'this node declares a fallback for this signal'.",
+  "derivations": {
+    "passthrough": "value of `column`",
+    "hours_to": "hours from the node's current time to `column`",
+    "fraction_received_at": "fraction of the 4 entry-critical documents received by time `t_hb` (`now` = the executing node's time)",
+    "count_missing_at": "count of entry-critical documents not received by `t_hb`",
+    "received_at": "boolean: document `doc` received by `t_hb`",
+    "column_lt": "boolean: `column` < `value`",
+    "counter": "runtime counter maintained by the interpreter for the current shipment",
+    "column_gt": "boolean: `column` > `value`",
+    "demurrage_headroom": "hours of slack before Last Free Day in the BEST case — entry filed at arrival with every document in hand. Deterministic clock arithmetic in sim/world.py; column names come from this file, never from source."
+  },
+  "normalisers": {
+    "identity_unit": "value already in [0,1]; used as-is",
+    "linear_clip": "clip(value, lo, hi) then rescale to [0,1]",
+    "boolean": "false -> 0.0, true -> 1.0",
+    "$comment": "A decision input contributes normalise(value) * weight, negated as (1 - normalise(value)) when direction is higher_decreases. Weights are normalised to sum to 1 at evaluation time. This is the formula the `?` popover renders."
+  },
+  "signals": {
+    "shipment.eta": {
+      "kind": "bound",
+      "type": "datetime",
+      "column": "eta_as_known_utc",
+      "as_of_column": "eta_feed_age_hours",
+      "usable_in": [
+        "expression",
+        "selector"
+      ],
+      "description": "Scheduled arrival as currently known to the feed — not the true arrival. Deliberately the stale view.",
+      "staleness_condition": "eta_stale"
+    },
+    "shipment.arrival": {
+      "kind": "bound",
+      "type": "datetime",
+      "column": "actual_arrival_utc",
+      "usable_in": [
+        "expression",
+        "selector"
+      ],
+      "description": "Actual vessel arrival. Available only once it has happened."
+    },
+    "shipment.lane": {
+      "kind": "bound",
+      "type": "string",
+      "column": "lane",
+      "usable_in": [
+        "selector"
+      ]
+    },
+    "shipment.hours_to_lfd": {
+      "kind": "derived",
+      "type": "number",
+      "derive": "hours_to",
+      "column": "lfd_utc",
+      "normalise": {
+        "method": "linear_clip",
+        "lo": 0,
+        "hi": 168
+      },
+      "usable_in": [
+        "score",
+        "expression",
+        "selector"
+      ],
+      "description": "Hours from now to Last Free Day. Clipped at one week: beyond that the urgency term stops discriminating."
+    },
+    "shipment.eta_slip_hours": {
+      "kind": "bound",
+      "type": "number",
+      "column": "eta_slip_hours",
+      "normalise": {
+        "method": "linear_clip",
+        "lo": 0,
+        "hi": 120
+      },
+      "usable_in": [
+        "score",
+        "expression",
+        "selector"
+      ]
+    },
+    "shipment.transshipment": {
+      "kind": "bound",
+      "type": "boolean",
+      "column": "transshipment",
+      "normalise": {
+        "method": "boolean"
+      },
+      "usable_in": [
+        "score",
+        "expression",
+        "selector"
+      ]
+    },
+    "shipment.chassis_short": {
+      "kind": "bound",
+      "type": "boolean",
+      "column": "chassis_short",
+      "normalise": {
+        "method": "boolean"
+      },
+      "usable_in": [
+        "score",
+        "expression",
+        "selector"
+      ]
+    },
+    "docs.received_at": {
+      "kind": "bound",
+      "type": "map",
+      "column": "__doc_received_map",
+      "usable_in": [
+        "expression"
+      ],
+      "description": "Per-document receipt times, as maintained by the interpreter during the run. Backed by the seeded natural send times plus whatever outreach obtained."
+    },
+    "docs.completeness": {
+      "kind": "derived",
+      "type": "number",
+      "derive": "fraction_received_at",
+      "t_hb": "now",
+      "normalise": {
+        "method": "identity_unit"
+      },
+      "usable_in": [
+        "score",
+        "expression"
+      ]
+    },
+    "docs.missing_count": {
+      "kind": "derived",
+      "type": "number",
+      "derive": "count_missing_at",
+      "t_hb": "now",
+      "normalise": {
+        "method": "linear_clip",
+        "lo": 0,
+        "hi": 4
+      },
+      "usable_in": [
+        "score",
+        "expression"
+      ]
+    },
+    "docs.isf_received": {
+      "kind": "derived",
+      "type": "boolean",
+      "derive": "received_at",
+      "doc": "isf",
+      "t_hb": "now",
+      "normalise": {
+        "method": "boolean"
+      },
+      "usable_in": [
+        "score",
+        "expression"
+      ]
+    },
+    "docs.missing_at_arrival": {
+      "kind": "derived",
+      "type": "number",
+      "derive": "count_missing_at",
+      "t_hb": 0,
+      "usable_in": [
+        "selector"
+      ],
+      "description": "Population selector, evaluated at a fixed time so behavior tests describe a stable cohort."
+    },
+    "docs.isf_missing_at_arrival": {
+      "kind": "derived",
+      "type": "boolean",
+      "derive": "received_at",
+      "doc": "isf",
+      "t_hb": 0,
+      "negate": true,
+      "usable_in": [
+        "selector"
+      ]
+    },
+    "shipper.responsiveness": {
+      "kind": "bound",
+      "type": "number",
+      "column": "shipper_responsiveness_served",
+      "as_of_column": "shipper_stats_age_hours",
+      "normalise": {
+        "method": "identity_unit"
+      },
+      "usable_in": [
+        "score",
+        "expression",
+        "selector"
+      ],
+      "description": "The SERVED value, which may be stale. The interpreter cannot see the true value; it can only see the age. That asymmetry is the seeded bug.",
+      "staleness_condition": "shipper_stats_stale"
+    },
+    "shipper.first_time": {
+      "kind": "bound",
+      "type": "boolean",
+      "column": "shipper_first_time",
+      "normalise": {
+        "method": "boolean"
+      },
+      "usable_in": [
+        "expression",
+        "selector"
+      ]
+    },
+    "carrier.history_reliability": {
+      "kind": "bound",
+      "type": "number",
+      "column": "carrier_reliability_score",
+      "as_of_column": "carrier_stats_age_hours",
+      "normalise": {
+        "method": "identity_unit"
+      },
+      "usable_in": [
+        "score",
+        "expression",
+        "selector"
+      ]
+    },
+    "carrier.eta_confirmed": {
+      "kind": "bound",
+      "type": "boolean",
+      "column": "eta_confirmed",
+      "usable_in": [
+        "expression",
+        "selector"
+      ]
+    },
+    "terminal.berth_congestion": {
+      "kind": "bound",
+      "type": "number",
+      "column": "berth_congestion",
+      "normalise": {
+        "method": "identity_unit"
+      },
+      "usable_in": [
+        "score",
+        "expression",
+        "selector"
+      ]
+    },
+    "exam.hold": {
+      "kind": "bound",
+      "type": "boolean",
+      "column": "exam_hold",
+      "usable_in": [
+        "expression",
+        "selector"
+      ]
+    },
+    "export.declaration_status": {
+      "kind": "bound",
+      "type": "string",
+      "column": "export_status_served",
+      "as_of_column": "export_status_age_hours",
+      "usable_in": [
+        "expression",
+        "selector"
+      ],
+      "description": "'cleared' | 'pending' | 'unknown'. Known for 78% of shipments; 'unknown' otherwise. Deliberately imperfect — a suppression rule built on this recovers most wasted outreach, not all of it.",
+      "staleness_condition": "export_status_stale"
+    },
+    "export.pending_at_48h": {
+      "kind": "derived",
+      "type": "boolean",
+      "derive": "column_lt",
+      "column": "export_clearance_hb",
+      "value": 48,
+      "usable_in": [
+        "selector"
+      ],
+      "description": "Ground truth, available to behavior-test SELECTORS only. Never usable in a score or an edge condition — a graph that could read this would be an oracle, and the demo's second edit would be a rigged win."
+    },
+    "outreach.count_this_shipment": {
+      "kind": "runtime",
+      "type": "number",
+      "derive": "counter",
+      "counter": "outreach",
+      "usable_in": [
+        "expression"
+      ],
+      "description": "Maintained by the interpreter during the run. Backs policy p3."
+    },
+    "pga.hold": {
+      "kind": "derived",
+      "type": "boolean",
+      "derive": "column_gt",
+      "column": "pga_hold_hours",
+      "value": 0.0,
+      "usable_in": [
+        "expression",
+        "selector"
+      ],
+      "description": "FDA/USDA hold, independent of the CBP exam draw."
+    },
+    "cargo.damage_reported": {
+      "kind": "bound",
+      "type": "boolean",
+      "column": "cargo_damage_reported",
+      "usable_in": [
+        "expression",
+        "selector"
+      ]
+    },
+    "billing.charge_variance_pct": {
+      "kind": "bound",
+      "type": "number",
+      "column": "charge_variance_pct",
+      "usable_in": [
+        "expression",
+        "selector"
+      ],
+      "description": "Signed percent variance of realized charges against the quoted rate."
+    },
+    "demurrage.headroom_hours": {
+      "kind": "derived",
+      "type": "number",
+      "derive": "demurrage_headroom",
+      "columns": {
+        "discharge_lag": "discharge_lag_hours",
+        "broker_lag": "broker_lag_hours",
+        "cbp": "cbp_processing_hours",
+        "exam": "exam_hold_hours",
+        "pga": "pga_hold_hours",
+        "appointment": "appointment_lag_hours",
+        "free_days": "free_days"
+      },
+      "usable_in": [
+        "expression",
+        "selector"
+      ],
+      "description": "Positive = the container could have been collected before LFD. Independent of documentation status by construction."
+    },
+    "docs.isf_missing_at_recheck": {
+      "kind": "derived",
+      "type": "boolean",
+      "derive": "received_at",
+      "doc": "isf",
+      "t_hb": -24,
+      "negate": true,
+      "usable_in": [
+        "selector"
+      ],
+      "description": "ISF not volunteered by 24h after arrival — the moment v1's escalation decision evaluates. Fixed to v1's recheck time, because a behavior test belongs to the version that declares it."
+    }
+  },
+  "documents": {
+    "isf": {
+      "sent_column": "isf_sent_hb",
+      "exists_column": "isf_exists_hb"
+    },
+    "commercial_invoice": {
+      "sent_column": "commercial_invoice_sent_hb",
+      "exists_column": "commercial_invoice_exists_hb"
+    },
+    "packing_list": {
+      "sent_column": "packing_list_sent_hb",
+      "exists_column": "packing_list_exists_hb"
+    },
+    "certificate_of_origin": {
+      "sent_column": "certificate_of_origin_sent_hb",
+      "exists_column": "certificate_of_origin_exists_hb"
+    },
+    "$comment": "The four entry-critical documents, with the columns holding possession time and natural send time. count_missing_at / received_at / fraction_received_at read this table."
+  },
+  "outcome_inputs": {
+    "$comment": "Logical name -> column for the terminal outcome model. Here rather than in sim/rows.py so the interpreter package names no physical column at all — the same rule that lets it read DGP-produced data while knowing nothing about the DGP.",
+    "shipment_key": "shipment_id",
+    "broker_lag": "broker_lag_hours",
+    "customs_processing": "cbp_processing_hours",
+    "exam_hold": "exam_hold_hours",
+    "pga_hold": "pga_hold_hours",
+    "discharge_lag": "discharge_lag_hours",
+    "appointment_lag": "appointment_lag_hours",
+    "free_days": "free_days",
+    "port_factor": "port_factor",
+    "last_free_day": "lfd_utc"
+  }
+}

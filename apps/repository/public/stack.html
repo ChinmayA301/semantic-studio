@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Full-stack workspace | Semantic Studio</title>
+    <link rel="stylesheet" href="/studio.css" />
+    <link rel="stylesheet" href="/stack.css" />
+  </head>
+  <body>
+    <header>
+      <div>
+        <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true">
+          <path
+            fill="none"
+            stroke="#a6e8bf"
+            stroke-width="2.7"
+            d="M2 7L13 2L24 7L13 12Z M2 13L13 18L24 13 M2 19L13 24L24 19"
+          /></svg
+        >Semantic Studio <small>Full-stack workspace</small>
+      </div>
+      <nav>
+        <button id="new">+ New app</button
+        ><button id="history">Revisions</button><a href="/">Decision builder</a>
+      </nav>
+    </header>
+    <main>
+      <aside>
+        <h2>Build with AI</h2>
+        <textarea
+          id="prompt"
+          aria-label="Build request"
+          maxlength="3000"
+          placeholder="Describe an app or change…"
+        ></textarea>
+        <button id="build" class="primary wide">Start build</button>
+        <button id="sample" class="wide">Use access inbox prompt</button>
+        <p id="status" role="status"></p>
+        <section>
+          <div class="row">
+            <h2>Build activity</h2>
+            <small id="live">Connecting</small>
+          </div>
+          <ol id="feed"></ol>
+        </section>
+      </aside>
+      <article>
+        <div class="row">
+          <h2>Running app</h2>
+          <small id="version"></small
+          ><label
+            >Test as
+            <select id="role">
+              <option value="member">Member</option>
+              <option value="reviewer">Reviewer</option>
+            </select></label
+          >
+        </div>
+        <div id="screen"></div>
+        <div class="row">
+          <h2>HTTP requests</h2>
+          <small>Local SQLite</small>
+        </div>
+        <div id="calls"></div>
+      </article>
+      <aside id="inspector">
+        <div class="row tabs">
+          <button id="trace">Request trace</button
+          ><button id="source">Edit files</button
+          ><button id="diff">Changes</button><button id="test">Test API</button>
+        </div>
+        <div id="view"></div>
+        <div id="actions">
+          <button class="primary wide" id="apply">Apply &amp; run</button
+          ><button id="discard" class="wide">Discard draft</button>
+        </div>
+      </aside>
+    </main>
+    <dialog>
+      <div class="row">
+        <h2>App revisions</h2>
+        <button id="close">Close</button>
+      </div>
+      <p>
+        Open the current app or stage an earlier version of its code. Stored
+        records stay with the app.
+      </p>
+      <div id="versions"></div>
+    </dialog>
+    <script type="module" src="/stack.js"></script>
+  </body>
+</html>

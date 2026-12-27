@@ -1,0 +1,461 @@
+{
+  "capability_id": "cap.freight.exception.documentation_late",
+  "name": "Documentation Late",
+  "intent_version": 1,
+  "policy_version": 1,
+  "created_at": "2026-08-09T00:00:00Z",
+  "author": "ops.manager@demo",
+  "derived_from": null,
+  "change_note": "As-shipped baseline. Reactive: the completeness check runs when the container arrives, which is already too late to influence anything.",
+  "proposal_source": "human",
+  "evidence_ref": null,
+  "change_tier": null,
+  "rejected_proposals": [],
+  "outcome": {
+    "statement": "Entry-critical documents are in hand before the vessel arrives, so no container waits on paperwork.",
+    "owner": "Import Operations",
+    "success_metrics": [
+      "doc_holds",
+      "demurrage_days",
+      "demurrage_cost",
+      "outreach_actions",
+      "wasted_outreach"
+    ]
+  },
+  "triggers": [
+    {
+      "id": "t1",
+      "type": "event",
+      "signal": "shipment.arrival",
+      "description": "Fires when the carrier reports vessel arrival at the discharge port."
+    }
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "type": "event",
+      "label": "Vessel arrival",
+      "at": 0,
+      "note": "The check happens on arrival. By this point the container is already discharging and the free-time clock is about to start."
+    },
+    {
+      "id": "n2",
+      "type": "decision",
+      "label": "Document completeness check",
+      "decision": {
+        "goal": "Decide whether the entry-critical document set is complete enough to file the CBP entry.",
+        "output": "docs_complete",
+        "inputs": [
+          {
+            "signal": "docs.completeness",
+            "weight": 1.0,
+            "direction": "higher_increases"
+          }
+        ],
+        "rules": [
+          {
+            "id": "r1",
+            "if": "docs.isf_received == false",
+            "then": "docs_complete = false",
+            "authoritative": true,
+            "rationale": "ISF (10+2) is due 24h before lading and is never auto-waived, regardless of how complete the rest of the file looks."
+          }
+        ],
+        "thresholds": {
+          "complete_at_or_above": 1.0
+        },
+        "primary_threshold": "complete_at_or_above"
+      }
+    },
+    {
+      "id": "n7",
+      "type": "agent",
+      "label": "Draft doc-request message",
+      "capability": "doc_request_drafter",
+      "note": "Drafts the request naming exactly the missing documents. Draft only — a person or the send node dispatches it."
+    },
+    {
+      "id": "n3",
+      "type": "action",
+      "label": "Request missing docs from shipper",
+      "system": "Shipper Email",
+      "addressed_to": "shipper",
+      "requests": [
+        "any_missing"
+      ],
+      "exposure": "customer_facing"
+    },
+    {
+      "id": "n4",
+      "type": "event",
+      "label": "24h recheck",
+      "at": -24
+    },
+    {
+      "id": "n5",
+      "type": "decision",
+      "label": "Escalation decision",
+      "decision": {
+        "goal": "Decide whether to escalate to the origin desk in Istanbul for a manual chase.",
+        "output": "escalate",
+        "inputs": [
+          {
+            "signal": "docs.missing_count",
+            "weight": 0.4,
+            "direction": "higher_increases",
+            "envelope": {
+              "min": 0.25,
+              "max": 0.55,
+              "rationale": "Document count is the primary evidence; below 0.25 the score stops tracking it and above 0.55 it swamps everything else."
+            }
+          },
+          {
+            "signal": "shipper.responsiveness",
+            "weight": 0.25,
+            "direction": "higher_decreases",
+            "envelope": {
+              "min": 0.1,
+              "max": 0.4,
+              "rationale": "Served from a warehouse table with a 7-day SLA. Weighting it above 0.40 makes the escalation decision hostage to a stale signal."
+            }
+          },
+          {
+            "signal": "shipment.hours_to_lfd",
+            "weight": 0.2,
+            "direction": "higher_decreases",
+            "envelope": {
+              "min": 0.2,
+              "max": 0.5,
+              "rationale": "Time pressure may dominate up to half the score; beyond that the decision escalates on urgency alone."
+            }
+          }
+        ],
+        "rules": [
+          {
+            "id": "r1",
+            "if": "docs.isf_received == false",
+            "then": "escalate = true",
+            "authoritative": true,
+            "rationale": "A missing ISF always warrants a human chase."
+          }
+        ],
+        "thresholds": {
+          "escalate_above": 0.7
+        },
+        "threshold_envelopes": {
+          "escalate_above": {
+            "min": 0.5,
+            "max": 0.8,
+            "rationale": "Below 0.50 the origin desk is chasing shipments that would have resolved themselves; above 0.80 nothing escalates before the free time is gone."
+          }
+        },
+        "primary_threshold": "escalate_above",
+        "confidence_policy": {
+          "below": 0.6,
+          "action": "route_to_human"
+        },
+        "fallback": {
+          "on": "shipper_stats_missing",
+          "action": "use_lane_median"
+        }
+      },
+      "note": "KNOWN DEFECT, left in deliberately: the fallback is keyed on shipper_stats_missing, but the warehouse never returns a missing row — it returns a STALE one. The fallback therefore never fires, and an out-of-date responsiveness score silently drags the score under the threshold. This is what the demo's debugging walkthrough finds."
+    },
+    {
+      "id": "n6",
+      "type": "human_task",
+      "label": "Origin desk chases shipper",
+      "role": "origin_ops",
+      "addressed_to": "shipper",
+      "requests": [
+        "any_missing"
+      ],
+      "exposure": "customer_facing"
+    },
+    {
+      "id": "n8",
+      "type": "action",
+      "label": "File CBP entry",
+      "system": "Customs Broker EDI",
+      "addressed_to": "broker",
+      "exposure": "regulatory"
+    },
+    {
+      "id": "n9",
+      "type": "state",
+      "label": "Cleared for pickup"
+    }
+  ],
+  "edges": [
+    {
+      "from": "n1",
+      "to": "n2"
+    },
+    {
+      "from": "n2",
+      "to": "n7",
+      "when": "docs_complete == false",
+      "label": "incomplete"
+    },
+    {
+      "from": "n2",
+      "to": "n8",
+      "when": "docs_complete == true",
+      "label": "complete"
+    },
+    {
+      "from": "n7",
+      "to": "n3"
+    },
+    {
+      "from": "n3",
+      "to": "n4"
+    },
+    {
+      "from": "n4",
+      "to": "n5"
+    },
+    {
+      "from": "n5",
+      "to": "n6",
+      "when": "escalate == true",
+      "label": "escalate"
+    },
+    {
+      "from": "n5",
+      "to": "n8",
+      "when": "escalate == false",
+      "label": "file with what we have"
+    },
+    {
+      "from": "n6",
+      "to": "n8"
+    },
+    {
+      "from": "n8",
+      "to": "n9"
+    }
+  ],
+  "policies": [
+    {
+      "id": "p1",
+      "kind": "regulatory",
+      "statement": "ISF (10+2) must be filed 24h before lading, and the CBP entry is never filed without it.",
+      "enforced_at": [
+        "n8"
+      ],
+      "check": "docs.isf_received == true"
+    },
+    {
+      "id": "p2",
+      "kind": "internal",
+      "statement": "Contacting a shipper outside Istanbul business hours requires origin-desk approval.",
+      "enforced_at": [
+        "n6"
+      ]
+    },
+    {
+      "id": "p3",
+      "kind": "commercial",
+      "statement": "No shipper is contacted more than three times about one shipment.",
+      "enforced_at": [
+        "n3",
+        "n6"
+      ],
+      "check": "outreach.count_this_shipment <= 3"
+    }
+  ],
+  "data_bindings": [
+    {
+      "logical": "shipment.eta",
+      "source": {
+        "layer": "semantic",
+        "entity": "Shipment",
+        "field": "eta_utc"
+      },
+      "physical_hint": "CargoWise.shipments.eta_utc",
+      "freshness_sla_hours": 6,
+      "valid_from": "2025-06-01T00:00:00Z",
+      "recorded_at": "2025-05-28T14:20:00Z",
+      "on_breach": "warn"
+    },
+    {
+      "logical": "shipment.arrival",
+      "source": {
+        "layer": "semantic",
+        "entity": "Shipment",
+        "field": "arrival_utc"
+      },
+      "physical_hint": "CargoWise.shipments.arrival_utc",
+      "freshness_sla_hours": 6,
+      "valid_from": "2025-06-01T00:00:00Z",
+      "recorded_at": "2025-05-28T14:20:00Z",
+      "on_breach": "warn"
+    },
+    {
+      "logical": "shipment.hours_to_lfd",
+      "source": {
+        "layer": "semantic",
+        "entity": "Shipment",
+        "field": "last_free_day_utc"
+      },
+      "physical_hint": "Terminal.free_time_feed",
+      "freshness_sla_hours": 12,
+      "valid_from": "2025-06-01T00:00:00Z",
+      "recorded_at": "2025-05-28T14:20:00Z",
+      "on_breach": "warn"
+    },
+    {
+      "logical": "docs.received_at",
+      "source": {
+        "layer": "semantic",
+        "entity": "Document",
+        "field": "received_utc"
+      },
+      "physical_hint": "CargoWise.documents.received_utc",
+      "freshness_sla_hours": 1,
+      "valid_from": "2025-06-01T00:00:00Z",
+      "recorded_at": "2025-05-28T14:20:00Z",
+      "on_breach": "warn"
+    },
+    {
+      "logical": "shipper.responsiveness",
+      "source": {
+        "layer": "semantic",
+        "entity": "Shipper",
+        "field": "responsiveness_score"
+      },
+      "physical_hint": "warehouse.shipper_stats",
+      "freshness_sla_hours": 168,
+      "valid_from": "2025-06-01T00:00:00Z",
+      "recorded_at": "2025-05-28T14:20:00Z",
+      "on_breach": "fallback"
+    },
+    {
+      "logical": "export.declaration_status",
+      "source": {
+        "layer": "semantic",
+        "entity": "ExportDeclaration",
+        "field": "status"
+      },
+      "physical_hint": "CustomsBroker.export_declaration",
+      "freshness_sla_hours": 24,
+      "valid_from": "2025-06-01T00:00:00Z",
+      "recorded_at": "2025-05-28T14:20:00Z",
+      "on_breach": "warn"
+    }
+  ],
+  "systems_affected": [
+    "CargoWise",
+    "Customs Broker EDI",
+    "Shipper Email",
+    "Slack #import-ops",
+    "Power BI"
+  ],
+  "behavior_tests": [
+    {
+      "id": "bt1",
+      "given": "docs.missing_at_arrival == 0",
+      "min_population": 50,
+      "description": "A complete file goes straight to entry filing.",
+      "expect_path": [
+        "n1",
+        "n2",
+        "n8",
+        "n9"
+      ]
+    },
+    {
+      "id": "bt2",
+      "given": "docs.isf_missing_at_arrival == true",
+      "min_population": 10,
+      "description": "A missing ISF at arrival always produces outreach. It reaches a HUMAN only if still missing at the recheck — see bt11.",
+      "expect_path_contains": [
+        "n3"
+      ]
+    },
+    {
+      "id": "bt3",
+      "given": "docs.missing_at_arrival > 0",
+      "min_population": 50,
+      "description": "An incomplete file is drafted and sent before anything else happens.",
+      "expect_path_contains": [
+        "n7",
+        "n3"
+      ]
+    },
+    {
+      "id": "bt4",
+      "given": "docs.missing_at_arrival == 0",
+      "min_population": 50,
+      "description": "A complete file never occupies the origin desk.",
+      "expect_path_excludes": [
+        "n6",
+        "n3"
+      ]
+    },
+    {
+      "id": "bt5",
+      "given": "docs.missing_at_arrival >= 0",
+      "min_population": 1900,
+      "description": "Every shipment reaches a terminal state — no path dead-ends.",
+      "expect_path_contains": [
+        "n9"
+      ]
+    },
+    {
+      "id": "bt6",
+      "given": "docs.missing_at_arrival >= 0",
+      "min_population": 1900,
+      "description": "Entry is always filed, whatever the document position.",
+      "expect_path_contains": [
+        "n8"
+      ]
+    },
+    {
+      "id": "bt7",
+      "given": "docs.missing_at_arrival == 1 and shipper.responsiveness > 0.75 and docs.isf_missing_at_arrival == false",
+      "min_population": 5,
+      "description": "One missing non-ISF document from a responsive shipper does not justify a manual chase.",
+      "expect_path_excludes": [
+        "n6"
+      ]
+    },
+    {
+      "id": "bt8",
+      "given": "exam.hold == true",
+      "min_population": 100,
+      "description": "A CBP exam hold does not change the documentation path.",
+      "expect_path_contains": [
+        "n8"
+      ]
+    },
+    {
+      "id": "bt9",
+      "given": "shipment.lane == 'L5'",
+      "min_population": 200,
+      "description": "The transshipment lane runs the same behavior — no hidden lane-specific branch.",
+      "expect_path_contains": [
+        "n2"
+      ]
+    },
+    {
+      "id": "bt10",
+      "given": "export.pending_at_48h == true and docs.missing_at_arrival > 0",
+      "min_population": 20,
+      "description": "Documents the baseline's own waste: shipments whose export clearance is still open get chased anyway, because v1 does not consult the export status it already has bound.",
+      "expect_path_contains": [
+        "n3"
+      ]
+    },
+    {
+      "id": "bt11",
+      "given": "docs.isf_missing_at_recheck == true and shipper.responsiveness < 0.35",
+      "min_population": 3,
+      "description": "An ISF still outstanding when the escalation decision runs, from a shipper too unresponsive to answer the first email, must reach the origin desk. This is the guarantee bt2 originally over-claimed.",
+      "expect_path_contains": [
+        "n6"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+[project]
+name = "visual-ops-os-backend"
+version = "0.1.0"
+description = "Visual Operations OS — intent graph, deterministic simulator, semantic diff"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.32",
+    "pydantic>=2.9",
+    "numpy>=2.1",
+    "jsonschema>=4.23",
+    "pyyaml>=6.0",
+    "httpx>=0.27",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.3",
+    "ruff>=0.7",
+    "datamodel-code-generator>=0.26",
+    # The real Cedar engine, used only to differential-test the policy rendering in
+    # app/policy/cedar.py. Deliberately NOT a runtime dependency: replay must stay pure Python
+    # and deterministic, and the deployed image does not contain this.
+    "cedarpy>=3.4",
+    # A real S-FEEL parser/evaluator (DMN's Simple Expression Language), used only to
+    # differential-test sim/feel.py's rendering — the same role cedarpy plays for Cedar.
+    # Deliberately NOT a runtime dependency, for the same reason.
+    "pySFeel>=1.4",
+    # The Anthropic SDK. app/llm/interpret.py imports it lazily inside _from_model(), and
+    # before it was declared here it was not installed ANYWHERE — meaning the live path
+    # ModuleNotFoundError'd on its first line every time, silently swallowed by propose()'s
+    # broad except-and-fall-back-to-canned. Declared here so tests/test_llm_live_path.py can
+    # exercise that path against a mocked client. Still not a runtime dependency: MOCK_LLM=1
+    # is the hosted demo's default and the import stays lazy, so a deployment that never sets
+    # a real key never needs this package installed.
+    "anthropic>=0.40",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["app", "sim", "seedgen"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

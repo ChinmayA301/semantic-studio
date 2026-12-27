@@ -1,0 +1,12 @@
+Semantic Studio public preview
+Copyright (c) Chinmay Arora
+
+Public access to this repository does not provide an additional open-source
+license for Semantic Studio's original code. Viz-dev retains its own MIT
+license under apps/viz-dev/LICENSE. External software and bundled runtime
+dependencies retain the licenses in their respective distributions. The Mac
+bundle includes the Node.js notice and the notices shipped with dependencies.
+
+Third-party marks identify their respective products. GTA Creator Desk is
+an independent fictional experiment. Artwork provenance is documented under
+micro-apps/gta/README.md.

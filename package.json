@@ -17,14 +17,17 @@
     "benchmark": "node --import tsx scripts/benchmark.ts",
     "benchmark:change": "node --import tsx scripts/benchmark.ts change",
     "benchmark:roundtrip": "node --import tsx scripts/benchmark.ts roundtrip",
-    "verify": "npm run schema:types -- --check && npm run test && npm run build && node --import tsx scripts/benchmark.ts --verify"
+    "verify": "npm run schema:types -- --check && npm run test && npm run build && node --import tsx scripts/benchmark.ts --verify",
+    "workspace": "node scripts/standalone.mjs",
+    "test:repository": "npm --prefix apps/repository test && node --import tsx scripts/verify-decision.mjs"
   },
   "dependencies": {
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
     "@xyflow/react": "^12.8.0",
     "ajv": "^8.17.1",
-    "lucide-react": "^0.468.0"
+    "lucide-react": "^0.468.0",
+    "pnpm": "10.28.0"
   },
   "devDependencies": {
     "typescript": "^5.9.0",

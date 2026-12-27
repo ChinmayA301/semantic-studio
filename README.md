@@ -1,5 +1,13 @@
 # Semantic Studio
 
+The [Wild AI checkpoint](docs/WILD_AI_CHECKPOINT.md) records the frozen demo, agent permissions and verification. The [post-event plan](docs/POST_WILD_AI.md) is conditional on builder interest.
+
+Use [behavioral contracts and evidence](docs/BEHAVIORAL_CONTRACTS.md) to review repository decisions, test domain relationships, inspect changes outside the graph and export original compiler constraints.
+
+For a Mac with the login services installed, use the [owner launcher and mission guide](docs/AGENT_WORKSPACE.md).
+
+For the local combined build, start with the [unified workspace and architecture guide](docs/UNIFIED_WORKSPACE.md). Use `npm run workspace` after installing both sets of dependencies and building the original frontend.
+
 Semantic Studio is a prompt-first agent workspace with a visual layer for understanding, editing, debugging, and demonstrating executable workflows. Describe an outcome or edit blocks; inspect the same workflow structure, connect external data and tools, and follow live outputs.
 
 **Live studio** adds balanced source and frontend panes, actual React compilation, per-step execution controls, and progressively updated app results. See the [live workspace guide](docs/LIVE_STUDIO.md).
@@ -13,6 +21,10 @@ The [event-driven extensions brief](docs/EVENT_DRIVEN_EXTENSIONS.md) connects th
 The [micro-app host](micro-host/README.md) publishes self-contained HTML apps with a share link, shared SQLite state and automatic expiry. It runs locally or as a standalone container with persistent storage.
 
 **GTA Creator Desk** puts the creator behavior experiment into a playable app. Make a fictional news card or build a recurring GTA VI criminal dossier from gameplay. Launch it from **Starting points**. [Creator desk source and build guide](micro-apps/gta/README.md).
+
+## Desktop and editor
+
+Use the [packaging guide](docs/PACKAGING.md) to build the macOS app or install the Cursor and VS Code extension. All entry points use the same local workspace. The [Wild AI blog](demos/wild-ai-blog.md) runs from the repository picker. See the [public preview releases](https://github.com/ChinmayA301/semantic-studio/releases) for installer files.
 
 ## Run locally
 
@@ -139,3 +151,7 @@ Runs from the app interface are saved alongside workspace runs. Use **Inspect th
 [Watch the narrated demo](demos/semantic-studio-demo.mp4) · [Walkthrough and setup](demos/DEMO-GUIDE.md) · [Import the example](demos/everyday-assistant.proposal.json)
 
 The demo covers creation, validation, frontend customization, an input failure and repair, calendar download, and meeting-note conversion into task checklists. It uses explicitly labeled synthetic AI and service responses.
+
+## Release information
+
+Read the [accessibility notes](ACCESSIBILITY.md), [security reporting guide](SECURITY.md), and [notices](NOTICE).

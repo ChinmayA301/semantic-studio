@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Intent graph | Semantic Studio</title>
+    <link rel="stylesheet" href="/studio.css" />
+    <link rel="stylesheet" href="/team.css" />
+    <link rel="stylesheet" href="/repo.css" />
+    <link rel="stylesheet" href="/graph.css" />
+  </head>
+  <body>
+    <a class="skip-workspace" href="#work">Skip to repository workspace</a>
+    <header>
+      <div>
+        <svg width="25" height="25" viewBox="0 0 26 26">
+          <path
+            fill="none"
+            stroke="#a6e8bf"
+            stroke-width="2.7"
+            d="M2 7L13 2L24 7L13 12Z M2 13L13 18L24 13 M2 19L13 24L24 19"
+          /></svg
+        >Semantic Studio
+      </div>
+      <nav>
+        <a href="http://127.0.0.1:4191/" target="_blank" rel="noreferrer">Workflow studio ↗</a>
+        <a href="http://127.0.0.1:4191/editor" target="_blank" rel="noreferrer">Compiler lab ↗</a>
+        <a href="/stack" target="_blank" rel="noreferrer">Mini apps ↗</a>
+        <a href="/">Team workspace</a
+        ><a id="upstream" target="_blank" rel="noreferrer">GitHub ↗</a>
+        <span id="who"></span>
+      </nav>
+    </header>
+    <div id="bar" class="row">
+      <select aria-label="Repository" id="repoPicker"></select
+      ><button id="importRepo" hidden>Import GitHub repo</button>
+      <button id="importBlog" hidden>New live blog demo</button>
+      <code id="branch"></code><button id="remote">Check upstream</button
+      ><small id="connection"></small>
+    </div>
+    <div class="layout">
+      <main id="work" tabindex="-1">
+        <div class="row">
+          <h1>Intent graph</h1>
+          <select id="history" aria-label="Run history"></select
+          ><button id="new">New run</button>
+        </div>
+        <div id="notice" role="status"></div>
+        <section id="blogPreview" class="box" hidden aria-label="Live blog preview"></section>
+        <section id="discovery" hidden aria-label="Discovered dependencies"></section>
+        <section id="quality" hidden aria-label="Repository checks" class="box"></section>
+        <div id="setup" hidden class="box">
+          <details>
+            <summary>Import a draft-only workflow</summary>
+            <p>
+              Choose a Studio proposal. Only the objective and reference enter
+              the draft. Review it before sending anything to a worker.
+            </p>
+            <input type="file" accept=".json" id="briefInput" />
+            <p id="briefDetails"></p>
+          </details>
+          <label
+            >Intent<textarea
+              placeholder="Describe the behavior or start with a rule below"
+              id="intent"
+            ></textarea>
+          </label>
+          <div id="graphDraft" class="designer"></div>
+          <h2>Implementation</h2>
+          <label
+            >Shared contract (optional)<textarea
+              placeholder="The decision graph is the default contract"
+              id="contract"
+            ></textarea>
+          </label>
+          <button id="suggest">Find matching routes</button>
+          <div id="suggestions"></div>
+          <div id="assign" class="split"></div>
+          <p>
+            Choose 1–5 distinct UTF-8 files (tracked or new) per developer, up
+            to 96 KB each. The selected provider receives the files assigned to that worker. Both workers receive decision context, relevant examples and the contract. Only the host can allow a proposed edit into the draft or linked live copy.
+            Studio adds a generated module, bindings and tests under
+            semantic-studio/ to the draft. The review step sends the diffs to the selected provider. Nothing is pushed.
+          </p>
+          <div class="row">
+            <button class="primary" id="draft">Compile draft</button
+            ><button id="start">Start both agents</button>
+          </div>
+        </div>
+        <div id="current" hidden>
+          <div id="goal"></div>
+          <div id="decisions"></div>
+          <section id="assurance" aria-label="Contract and evidence"></section>
+          <div class="row">
+            <h2>Implementation</h2>
+            <small id="revSummary"></small>
+          </div>
+          <div class="split" id="workers"></div>
+          <div id="gate"></div>
+          <div id="tabs">
+            <button id="mapTab">Live flow</button
+            ><button id="changes">File changes</button
+            ><button id="exchange">Handoffs</button
+            ><button id="runtime">Visual OS replay</button
+            ><button id="recording">Run replay</button>
+          </div>
+          <div id="inspect"></div>
+        </div>
+      </main>
+      <aside>
+        <h2>Live activity</h2>
+        <p id="meter"></p>
+        <ol id="feed"></ol>
+      </aside>
+    </div>
+    <dialog>
+      <div class="row">
+        <h2 id="heading"></h2>
+        <button id="close">Cancel</button>
+      </div>
+      <div id="editor"></div>
+      <p id="problem" class="error"></p>
+      <button id="confirm" class="primary">Save</button>
+    </dialog>
+    <script type="module" src="/repo.js"></script>
+  </body>
+</html>

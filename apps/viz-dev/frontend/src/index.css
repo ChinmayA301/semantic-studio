@@ -1,0 +1,18 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: light;
+  --vo-ink: #12151a;
+  --vo-muted: #5b6472;
+  --vo-line: #dfe3e9;
+  --vo-bg: #f7f8fa;
+}
+
+html, body, #root { height: 100%; }
+body {
+  margin: 0;
+  background: var(--vo-bg);
+  color: var(--vo-ink);
+  font-family: ui-sans-serif, -apple-system, "Segoe UI", Inter, Helvetica, Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}

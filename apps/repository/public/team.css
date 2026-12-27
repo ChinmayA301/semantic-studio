@@ -1,0 +1,261 @@
+body {
+  background: #f5f8f6;
+}
+#who {
+  font-size: 13px;
+  font-weight: 500;
+}
+#tabs {
+  display: flex;
+  overflow: auto;
+  background: white;
+  padding: 0 2vw;
+  border-bottom: 1px solid var(--line);
+}
+#tabs button {
+  padding: 15px 18px;
+  border: 0;
+  border-radius: 0;
+  border-bottom: 3px solid transparent;
+  white-space: nowrap;
+}
+#tabs .active {
+  border-color: #137454;
+  background: #edf6f1;
+}
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(275px, 24%);
+}
+aside {
+  background: #fff;
+  border-left: 1px solid var(--line);
+  min-height: calc(100vh - 120px);
+}
+#work {
+  padding: 20px 3vw;
+  min-width: 0;
+}
+#panel {
+  max-width: 1120px;
+  margin: auto;
+}
+#notice:not(:empty) {
+  background: #e0f2e6;
+  border-radius: 8px;
+  margin-bottom: 12px;
+  padding: 10px;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+#notice.error {
+  background: #fbe8de;
+}
+.row {
+  flex-wrap: wrap;
+}
+.box {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 18px;
+  margin: 14px 0;
+  overflow-wrap: anywhere;
+}
+h1 {
+  font-size: 26px;
+}
+h3 {
+  margin: 12px 0 8px;
+  font-size: 15px;
+}
+.split {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+input,
+select,
+textarea {
+  width: 100%;
+  font-size: 14px;
+}
+textarea {
+  height: 95px;
+  font: 13px/1.5 monospace;
+}
+#prompt {
+  height: 68px;
+  font: 14px/1.45 system-ui;
+}
+label {
+  margin: 6px 0;
+}
+input[type="checkbox"] {
+  width: 18px;
+}
+.map {
+  display: grid;
+  grid-template-columns: 1fr 1fr 0.8fr 0.85fr 36px;
+  gap: 6px;
+  margin-bottom: 6px;
+  align-items: center;
+}
+.map input,
+.map select {
+  margin: 0;
+  padding: 8px;
+}
+.map button {
+  padding: 8px;
+}
+.graph {
+  display: flex;
+  align-items: stretch;
+  gap: 0;
+  margin: 18px 0;
+  overflow: auto;
+}
+.graph button {
+  flex: 1;
+  padding: 12px 8px;
+  min-width: 112px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+.graph button:first-child,
+.graph button:last-child {
+  background: #143e32;
+  color: white;
+}
+.graph button:first-child small,
+.graph button:last-child small {
+  color: #bfe2d2;
+}
+.graph small {
+  display: block;
+  font-weight: 400;
+  margin-top: 5px;
+}
+.graph span {
+  align-self: center;
+  color: #61947f;
+  padding: 0 5px;
+}
+#flow div {
+  border-left: 1px solid #abcbbb;
+  padding: 4px 12px 14px;
+  position: relative;
+  margin-left: 5px;
+  font-size: 13px;
+}
+#flow div:before {
+  position: absolute;
+  content: "";
+  left: -5px;
+  top: 8px;
+  border-radius: 50%;
+  width: 9px;
+  height: 9px;
+  background: #267759;
+}
+#flow small,
+li small {
+  display: block;
+}
+#flow {
+  margin: 20px 0;
+}
+ol {
+  max-height: 61vh;
+}
+li {
+  overflow-wrap: anywhere;
+}
+pre {
+  max-height: 320px;
+  overflow: auto;
+}
+summary {
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+  padding: 7px 0;
+}
+.checks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px 16px;
+  font-size: 13px;
+  color: #206044;
+  margin: 12px 0;
+}
+button.primary {
+  padding: 10px 14px;
+}
+.item {
+  border-bottom: 1px solid var(--line);
+  padding: 14px 0;
+}
+.item b {
+  flex: 1;
+}
+#decision {
+  font-weight: 600;
+}
+table {
+  width: 100%;
+  font-size: 13px;
+  text-align: left;
+  border-collapse: collapse;
+}
+td,
+th {
+  border-bottom: 1px solid var(--line);
+  padding: 10px 6px;
+  vertical-align: top;
+}
+.scroll {
+  overflow: auto;
+}
+@media (max-width: 980px) {
+  .layout {
+    display: block;
+  }
+  aside {
+    min-height: 0;
+  }
+  #work {
+    padding: 16px;
+  }
+  .graph {
+    padding-bottom: 8px;
+  }
+  #tabs button {
+    padding: 12px;
+  }
+}
+@media (max-width: 640px) {
+  .split {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+  .map {
+    grid-template-columns: 1fr 1fr 36px;
+  }
+  .map button {
+    grid-column: 3;
+    grid-row: 1 / span 2;
+  }
+  .map.head {
+    display: none;
+  }
+  .box {
+    padding: 12px;
+  }
+  .map {
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--line);
+  }
+}

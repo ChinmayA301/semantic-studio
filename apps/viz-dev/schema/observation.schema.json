@@ -1,0 +1,85 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://visual-ops-os.local/schema/observation.schema.json",
+  "title": "Observation set",
+  "description": "M15 — the observation layer. Observations are the evidence an Improvement Queue proposal is grounded in: 'the escalation threshold was manually overridden 23 times in 60 days'. PRIVACY IS STRUCTURAL, NOT POLICY. There is no field in this schema capable of holding a person's name, a message body, a quote, a channel reference or a URL — not because writing one is forbidden, but because no such field exists and `additionalProperties` is false everywhere, so one cannot be added without changing this file. Every string-typed property is either an enum or carries a restrictive pattern; `tests/test_observations.py` asserts that mechanically, so the guarantee cannot rot into an intention. NOTHING WATCHES A REAL SYSTEM. These are hand-authored fixtures. There is no Slack, GitHub or email integration and no ingestion path of any kind.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "generated_at", "basis", "observations"],
+  "properties": {
+    "version": { "type": "integer", "minimum": 1 },
+    "generated_at": { "type": "string", "format": "date-time" },
+    "basis": {
+      "description": "How this set was produced. The only permitted value is `hand_authored_fixture`, because that is the only thing that has ever produced one. A live ingester would have to add its own value here, which makes the provenance of an observation set impossible to leave ambiguous.",
+      "enum": ["hand_authored_fixture"]
+    },
+    "observations": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/observation" }
+    }
+  },
+  "$defs": {
+    "observation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "capability_id", "kind", "node_id", "count", "window_days", "first_seen", "last_seen"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^obs_[0-9]{3}$"
+        },
+        "capability_id": {
+          "type": "string",
+          "pattern": "^cap\\.[a-z0-9_.]+$"
+        },
+        "kind": {
+          "description": "What was observed. An enum rather than free text: a proposal is derived from the kind by code in app/queue/propose.py, so an unrecognised kind must be a schema error rather than an observation the queue silently ignores.",
+          "enum": [
+            "threshold_overridden_up",
+            "threshold_overridden_down",
+            "decision_ran_too_late",
+            "stale_binding_relied_on",
+            "step_skipped_by_operator"
+          ]
+        },
+        "node_id": {
+          "type": "string",
+          "pattern": "^n[0-9]+$"
+        },
+        "signal": {
+          "description": "The signal involved, when the observation is about one. Constrained to the signal-name grammar so it cannot carry prose.",
+          "type": ["string", "null"],
+          "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)*$"
+        },
+        "count": {
+          "description": "How many times it happened. The whole quantitative content of an observation — deliberately a count and not a narrative.",
+          "type": "integer",
+          "minimum": 1
+        },
+        "window_days": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 3650
+        },
+        "first_seen": { "type": "string", "format": "date" },
+        "last_seen": { "type": "string", "format": "date" },
+        "observed_value": {
+          "description": "The value operators moved to, when the observation is an override. Numeric only.",
+          "type": ["number", "null"]
+        },
+        "sample_shipment_ids": {
+          "description": "Up to five shipments exhibiting this, so a reader can open one and check. Shipment identifiers only — the same synthetic-or-hashed ids used everywhere else, never a person or an organisation.",
+          "type": "array",
+          "maxItems": 5,
+          "items": {
+            "type": "string",
+            "comment": "The port-code segment allows Turkish uppercase letters. A plain [A-Z] class rejects İZM (İzmir) and with it 375 of the 2,000 seeded shipments — caught by checking the pattern against the real column rather than against the examples chosen for this file.",
+            "pattern": "^[A-Z]{4}-[0-9]{4}-[A-ZÇĞİÖŞÜ]{3}-[A-ZÇĞİÖŞÜ]{3}$"
+          },
+          "default": []
+        }
+      }
+    }
+  }
+}

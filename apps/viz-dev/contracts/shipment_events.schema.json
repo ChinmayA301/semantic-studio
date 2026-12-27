@@ -1,0 +1,146 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://visual-ops-os.local/contracts/shipment_events.schema.json",
+  "title": "ShipmentEventsContract",
+  "description": "The boundary between where the data comes from and everything that reads it.\n\nThe synthetic generator produces this. A forwarder's CSV export produces this. Nothing downstream may read a field that is not in here — asserted by tests/test_contract.py, which walks the interpreter's AST and the signal registry.\n\nMilestones use DCSA vocabulary (event_type / event_code / event_classifier) so that swapping the generator for a real tracking feed is a change of adapter, not a change of anything else.\n\nIdentifiers are HASHED at ingest and the contract will not accept a plaintext one — see DATA_HANDLING.md.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["contract_version", "dataset", "shipments", "events"],
+  "properties": {
+    "contract_version": { "const": 1 },
+
+    "dataset": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source", "n_shipments", "disclosure"],
+      "properties": {
+        "source": {
+          "enum": ["synthetic", "csv_import"],
+          "description": "Which adapter produced this. Surfaced in /api/about and in every footer, so a screenshot always says whether it came from real data."
+        },
+        "n_shipments": { "type": "integer", "minimum": 1 },
+        "generated_at": { "type": ["string", "null"], "format": "date-time" },
+        "seed": { "type": ["integer", "null"], "description": "null for real data." },
+        "disclosure": {
+          "type": "string",
+          "minLength": 10,
+          "description": "Rendered verbatim in the footer of every screen showing a computed number."
+        },
+        "identifier_hashing": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["algorithm", "salt_location"],
+          "properties": {
+            "algorithm": { "const": "sha256-hmac" },
+            "salt_location": {
+              "type": "string",
+              "description": "Where the salt lives. Must be outside the repository."
+            }
+          }
+        }
+      }
+    },
+
+    "shipments": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/shipment" }
+    },
+    "events": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/event" }
+    }
+  },
+
+  "$defs": {
+    "hashedId": {
+      "type": "string",
+      "pattern": "^h:[0-9a-f]{16}$",
+      "description": "HMAC-SHA256 of the source identifier, truncated. A plaintext identifier fails validation — the schema has no shape that accepts one."
+    },
+
+    "bitemporal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["value", "valid_from", "recorded_at"],
+      "description": "Two clocks. `valid_from` is when the fact was true in the world; `recorded_at` is when this system was told. Both are required because 'what did the system believe at decision time' is otherwise unanswerable, and that question is the whole content of a stale-signal defect.",
+      "properties": {
+        "value": { "type": ["number", "string", "boolean", "null"] },
+        "valid_from": { "type": "string", "format": "date-time" },
+        "recorded_at": { "type": "string", "format": "date-time" }
+      }
+    },
+
+    "shipment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["shipment_id", "lane", "carrier_id", "free_days", "partition"],
+      "properties": {
+        "shipment_id": { "$ref": "#/$defs/hashedId" },
+        "shipper_id": { "$ref": "#/$defs/hashedId" },
+        "carrier_id": { "$ref": "#/$defs/hashedId" },
+        "lane": {
+          "type": "string",
+          "description": "Opaque lane key. Origin/destination names are attributes of the lane, not of the shipment, so a lane table can be withheld without breaking the contract."
+        },
+        "origin_port": { "type": ["string", "null"] },
+        "destination_port": { "type": ["string", "null"] },
+        "is_transshipment": { "type": "boolean", "default": false },
+        "free_days": { "type": "integer", "minimum": 0 },
+        "port_factor": { "type": ["number", "null"], "exclusiveMinimum": 0 },
+
+        "exam_hold": { "type": "boolean", "default": false },
+        "exam_type": { "type": ["string", "null"], "enum": ["CET", "VACIS", "intensive", "", null] },
+        "exam_hold_hours": { "type": "number", "minimum": 0, "default": 0 },
+        "pga_hold_hours": { "type": "number", "minimum": 0, "default": 0 },
+
+        "chassis_constrained": { "type": "boolean", "default": false },
+        "appointment_lag_hours": { "type": "number", "minimum": 0 },
+        "broker_lag_hours": { "type": "number", "minimum": 0 },
+        "customs_processing_hours": { "type": "number", "minimum": 0 },
+        "discharge_lag_hours": { "type": "number", "minimum": 0 },
+        "berth_congestion_index": { "type": ["number", "null"], "minimum": 0, "maximum": 1 },
+
+        "cargo_value_usd": { "type": ["number", "null"], "minimum": 0 },
+        "cargo_damage_reported": { "type": "boolean", "default": false },
+        "charge_variance_pct": { "type": ["number", "null"] },
+
+        "shipper_responsiveness": { "$ref": "#/$defs/bitemporal" },
+        "carrier_schedule_reliability": { "$ref": "#/$defs/bitemporal" },
+        "export_declaration_status": { "$ref": "#/$defs/bitemporal" },
+        "eta_as_known": { "$ref": "#/$defs/bitemporal" },
+
+        "partition": {
+          "enum": ["history", "holdout"],
+          "description": "Time-based split. Forecasts are computed on history and graded on holdout; a random split would leak."
+        },
+        "month_index": { "type": "integer", "minimum": 1 }
+      }
+    },
+
+    "event": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["event_id", "shipment_id", "event_type", "event_code", "event_classifier", "event_date_time"],
+      "properties": {
+        "event_id": { "type": "string" },
+        "shipment_id": { "$ref": "#/$defs/hashedId" },
+        "event_type": { "enum": ["TRANSPORT", "EQUIPMENT", "SHIPMENT"] },
+        "event_code": {
+          "enum": ["GTIN", "GTOT", "LOAD", "DISC", "AVDR", "DEPA", "ARRI", "DOCC", "DOCR"],
+          "description": "DCSA milestone codes. GTOT/ACT is never present in input data: when a container actually leaves depends on the workflow under simulation, so it is an output."
+        },
+        "event_classifier": {
+          "enum": ["ACT", "PLN", "EST"],
+          "description": "Actual, planned, estimated."
+        },
+        "event_date_time": { "type": "string", "format": "date-time" },
+        "document_type_code": {
+          "type": ["string", "null"],
+          "enum": ["isf", "commercial_invoice", "packing_list", "certificate_of_origin", null]
+        },
+        "description": { "type": ["string", "null"] }
+      }
+    }
+  }
+}

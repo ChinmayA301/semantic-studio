@@ -369,6 +369,7 @@ export default function Workspace() {
           <strong>Semantic Studio</strong>
         </a>
         <nav aria-label="Studio navigation">
+          <a className="engineering-link" href="http://127.0.0.1:4182/repo">Intent graph</a>
           <button
             className={page === 'workspace' ? 'active' : ''}
             onClick={() => setPage('workspace')}

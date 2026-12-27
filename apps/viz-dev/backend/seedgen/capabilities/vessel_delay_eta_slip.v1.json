@@ -1,0 +1,398 @@
+{
+  "capability_id": "cap.freight.exception.vessel_delay_eta_slip",
+  "name": "Vessel Delay & ETA Slip",
+  "intent_version": 1,
+  "policy_version": 1,
+  "created_at": "2026-08-09T00:00:00Z",
+  "author": "ops.manager@demo",
+  "derived_from": null,
+  "change_note": "As-shipped baseline. Carries the risk-scoring decision whose weights trade missed escalations against false escalations.",
+  "proposal_source": "human",
+  "evidence_ref": null,
+  "change_tier": null,
+  "rejected_proposals": [],
+  "outcome": {
+    "statement": "When a vessel slips, the consignee and the drayage plan are updated early enough that the slip costs nothing beyond the slip itself.",
+    "owner": "Import Operations",
+    "success_metrics": [
+      "missed_escalations",
+      "false_escalations",
+      "demurrage_days",
+      "demurrage_cost",
+      "outreach_actions"
+    ]
+  },
+  "triggers": [
+    {
+      "id": "t1",
+      "type": "threshold",
+      "signal": "shipment.eta_slip_hours",
+      "condition": "shipment.eta_slip_hours >= 24",
+      "description": "Fires on a carrier ETA update that moves arrival by a full day or more. Half a day on a 24-day transit is schedule noise, not an exception."
+    }
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "type": "event",
+      "label": "Carrier ETA update received",
+      "at": 168,
+      "note": "Typically lands about a week out, but transshipment lanes re-cut schedules later and more than once."
+    },
+    {
+      "id": "n2",
+      "type": "decision",
+      "label": "Slip risk scoring",
+      "decision": {
+        "goal": "Decide whether this ETA slip is material enough to disturb the consignee and re-plan the drayage.",
+        "output": "at_risk",
+        "inputs": [
+          {
+            "signal": "shipment.eta_slip_hours",
+            "weight": 0.45,
+            "direction": "higher_increases",
+            "envelope": {
+              "min": 0.3,
+              "max": 0.6,
+              "rationale": "The slip itself must stay the dominant term; outside this range the score is measuring something other than the delay."
+            }
+          },
+          {
+            "signal": "terminal.berth_congestion",
+            "weight": 0.2,
+            "direction": "higher_increases",
+            "envelope": {
+              "min": 0.05,
+              "max": 0.3
+            }
+          },
+          {
+            "signal": "carrier.history_reliability",
+            "weight": 0.2,
+            "direction": "higher_decreases",
+            "envelope": {
+              "min": 0.1,
+              "max": 0.45,
+              "rationale": "The trade-off dial. Tier 0 inside this range means reversible and within declared bounds — not good. Only the simulator says which."
+            }
+          },
+          {
+            "signal": "shipment.transshipment",
+            "weight": 0.15,
+            "direction": "higher_increases",
+            "envelope": {
+              "min": 0.05,
+              "max": 0.25
+            }
+          }
+        ],
+        "rules": [
+          {
+            "id": "r1",
+            "if": "shipment.eta_slip_hours >= 96",
+            "then": "at_risk = true",
+            "authoritative": true,
+            "rationale": "A four-day slip is material regardless of who the carrier is."
+          }
+        ],
+        "thresholds": {
+          "escalate_above": 0.6
+        },
+        "threshold_envelopes": {
+          "escalate_above": {
+            "min": 0.45,
+            "max": 0.75
+          }
+        },
+        "primary_threshold": "escalate_above",
+        "confidence_policy": {
+          "below": 0.55,
+          "action": "route_to_human"
+        },
+        "fallback": {
+          "on": "eta_stale",
+          "action": "assume_worst"
+        }
+      },
+      "note": "THE TRADE-OFF NODE. Raising the carrier.history_reliability weight cuts missed escalations and raises false escalations. Both are reported side by side. Some changes are trades rather than wins, and the only way to find out which kind you have is to simulate before deploying — which is also why a tier-0 classification means auto-deployable, never good."
+    },
+    {
+      "id": "n3",
+      "type": "action",
+      "label": "Notify consignee of revised ETA",
+      "system": "Shipper Email",
+      "addressed_to": "internal",
+      "exposure": "customer_facing"
+    },
+    {
+      "id": "n4",
+      "type": "decision",
+      "label": "Re-book drayage appointment?",
+      "decision": {
+        "goal": "Decide whether the existing drayage appointment should be released and re-booked against the new arrival.",
+        "output": "rebook",
+        "inputs": [
+          {
+            "signal": "shipment.eta_slip_hours",
+            "weight": 0.55,
+            "direction": "higher_increases"
+          },
+          {
+            "signal": "shipment.chassis_short",
+            "weight": 0.45,
+            "direction": "higher_increases"
+          }
+        ],
+        "rules": [],
+        "thresholds": {
+          "rebook_above": 0.5
+        },
+        "primary_threshold": "rebook_above",
+        "fallback": {
+          "on": "eta_missing",
+          "action": "route_to_human"
+        }
+      }
+    },
+    {
+      "id": "n5",
+      "type": "human_task",
+      "label": "Import desk re-books drayage",
+      "role": "import_ops",
+      "addressed_to": "terminal",
+      "exposure": "internal"
+    },
+    {
+      "id": "n6",
+      "type": "action",
+      "label": "Publish revised ETA to dashboard",
+      "system": "Power BI",
+      "addressed_to": "internal",
+      "exposure": "internal"
+    },
+    {
+      "id": "n7",
+      "type": "state",
+      "label": "ETA communicated, plan adjusted"
+    }
+  ],
+  "edges": [
+    {
+      "from": "n1",
+      "to": "n2"
+    },
+    {
+      "from": "n2",
+      "to": "n3",
+      "when": "at_risk == true",
+      "label": "material"
+    },
+    {
+      "from": "n2",
+      "to": "n6",
+      "when": "at_risk == false",
+      "label": "log only"
+    },
+    {
+      "from": "n3",
+      "to": "n4"
+    },
+    {
+      "from": "n4",
+      "to": "n5",
+      "when": "rebook == true",
+      "label": "re-book"
+    },
+    {
+      "from": "n4",
+      "to": "n6",
+      "when": "rebook == false",
+      "label": "keep appointment"
+    },
+    {
+      "from": "n5",
+      "to": "n6"
+    },
+    {
+      "from": "n6",
+      "to": "n7"
+    }
+  ],
+  "policies": [
+    {
+      "id": "p1",
+      "kind": "commercial",
+      "statement": "A revised ETA is never communicated to a consignee before it is confirmed by the carrier feed.",
+      "enforced_at": [
+        "n3"
+      ],
+      "check": "carrier.eta_confirmed == true"
+    },
+    {
+      "id": "p2",
+      "kind": "internal",
+      "statement": "Drayage appointments are released only by the import desk, never automatically.",
+      "enforced_at": [
+        "n5"
+      ]
+    }
+  ],
+  "data_bindings": [
+    {
+      "logical": "shipment.eta",
+      "source": {
+        "layer": "semantic",
+        "entity": "Shipment",
+        "field": "eta_utc"
+      },
+      "physical_hint": "CargoWise.shipments.eta_utc",
+      "freshness_sla_hours": 6,
+      "valid_from": "2025-06-01T00:00:00Z",
+      "recorded_at": "2025-05-28T14:20:00Z",
+      "on_breach": "fallback"
+    },
+    {
+      "logical": "shipment.eta_slip_hours",
+      "source": {
+        "layer": "semantic",
+        "entity": "Shipment",
+        "field": "schedule_delta_hours"
+      },
+      "physical_hint": "CarrierFeed.schedule_delta",
+      "freshness_sla_hours": 6,
+      "valid_from": "2025-06-01T00:00:00Z",
+      "recorded_at": "2025-05-28T14:20:00Z",
+      "on_breach": "fallback"
+    },
+    {
+      "logical": "shipment.transshipment",
+      "source": {
+        "layer": "semantic",
+        "entity": "Shipment",
+        "field": "is_transshipment"
+      },
+      "physical_hint": "CargoWise.shipments.transship_flag",
+      "freshness_sla_hours": 720,
+      "valid_from": "2025-06-01T00:00:00Z",
+      "recorded_at": "2025-05-28T14:20:00Z",
+      "on_breach": "warn"
+    },
+    {
+      "logical": "shipment.chassis_short",
+      "source": {
+        "layer": "semantic",
+        "entity": "Shipment",
+        "field": "chassis_constrained"
+      },
+      "physical_hint": "Terminal.equipment_feed",
+      "freshness_sla_hours": 24,
+      "valid_from": "2025-06-01T00:00:00Z",
+      "recorded_at": "2025-05-28T14:20:00Z",
+      "on_breach": "warn"
+    },
+    {
+      "logical": "terminal.berth_congestion",
+      "source": {
+        "layer": "semantic",
+        "entity": "Terminal",
+        "field": "berth_congestion_index"
+      },
+      "physical_hint": "Terminal.berth_congestion_index",
+      "freshness_sla_hours": 12,
+      "valid_from": "2025-06-01T00:00:00Z",
+      "recorded_at": "2025-05-28T14:20:00Z",
+      "on_breach": "warn"
+    },
+    {
+      "logical": "carrier.history_reliability",
+      "source": {
+        "layer": "semantic",
+        "entity": "Carrier",
+        "field": "schedule_reliability_score"
+      },
+      "physical_hint": "warehouse.carrier_stats",
+      "freshness_sla_hours": 720,
+      "valid_from": "2025-06-01T00:00:00Z",
+      "recorded_at": "2025-05-28T14:20:00Z",
+      "on_breach": "fallback"
+    },
+    {
+      "logical": "carrier.eta_confirmed",
+      "source": {
+        "layer": "semantic",
+        "entity": "Carrier",
+        "field": "schedule_confirmed"
+      },
+      "physical_hint": "CarrierFeed.schedule_confirmed",
+      "freshness_sla_hours": 6,
+      "valid_from": "2025-06-01T00:00:00Z",
+      "recorded_at": "2025-05-28T14:20:00Z",
+      "on_breach": "block"
+    }
+  ],
+  "systems_affected": [
+    "CargoWise",
+    "Carrier Schedule Feed",
+    "Terminal Appointment System",
+    "Slack #import-ops",
+    "Power BI"
+  ],
+  "behavior_tests": [
+    {
+      "id": "bt1",
+      "given": "shipment.eta_slip_hours >= 96",
+      "min_population": 20,
+      "description": "A four-day slip always notifies, whatever the score says.",
+      "expect_path_contains": [
+        "n3"
+      ]
+    },
+    {
+      "id": "bt2",
+      "given": "shipment.eta_slip_hours < 24",
+      "min_population": 400,
+      "description": "Sub-threshold slips never reach the consignee.",
+      "expect_path_excludes": [
+        "n3",
+        "n5"
+      ]
+    },
+    {
+      "id": "bt3",
+      "given": "shipment.eta_slip_hours >= 24",
+      "min_population": 400,
+      "description": "Every evaluated shipment is published to the dashboard, escalated or not. Cohort is the TRIGGERED population: a shipment the trigger excluded has no path, so it is not a counterexample.",
+      "expect_path_contains": [
+        "n6"
+      ]
+    },
+    {
+      "id": "bt4",
+      "given": "shipment.transshipment == true and shipment.eta_slip_hours >= 48",
+      "min_population": 30,
+      "description": "A materially slipped transshipment is scored and published. Reaching the consignee is NOT guaranteed at 48h: at escalate_above 0.60 it scores around 0.45, so it is logged, not communicated.",
+      "expect_path_contains": [
+        "n2",
+        "n6"
+      ]
+    },
+    {
+      "id": "bt5",
+      "given": "shipment.eta_slip_hours >= 24",
+      "min_population": 400,
+      "description": "No path dead-ends. Cohort is the TRIGGERED population: a shipment the trigger excluded has no path, so it is not a counterexample.",
+      "expect_path_contains": [
+        "n7"
+      ]
+    },
+    {
+      "id": "bt6",
+      "given": "carrier.history_reliability > 0.8 and shipment.eta_slip_hours < 24",
+      "min_population": 100,
+      "description": "A small slip from a reliable carrier is not escalated to a human.",
+      "expect_path_excludes": [
+        "n5"
+      ]
+    }
+  ]
+}

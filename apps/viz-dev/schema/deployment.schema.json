@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://visual-ops-os.local/schema/deployment.schema.json",
+  "title": "DeploymentRecord",
+  "description": "Append-only. Written when an intent version is promoted. Carries the forecast made at deploy time so it can be graded later against the held-out months — a simulator nobody grades is a rhetorical device.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["deployment_id", "capability_id", "intent_version", "deployed_at", "change_tier", "forecast", "forecast_basis"],
+  "properties": {
+    "deployment_id": { "type": "string", "pattern": "^dep_[0-9]{4}$" },
+    "capability_id": { "type": "string", "pattern": "^cap\\.[a-z0-9_]+(\\.[a-z0-9_]+)+$" },
+    "intent_version": { "type": "integer", "minimum": 1 },
+    "deployed_at": { "type": "string", "format": "date-time" },
+    "deployed_by": { "type": "string" },
+    "change_tier": { "type": "integer", "minimum": 0, "maximum": 3 },
+    "approval": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["required", "owner"],
+      "properties": {
+        "required": { "type": "boolean" },
+        "owner": { "type": ["string", "null"] },
+        "granted_at": { "type": ["string", "null"], "format": "date-time" }
+      }
+    },
+
+    "forecast": {
+      "description": "Simulated metrics at deploy time. Every value Computed, over the history partition only.",
+      "type": "object",
+      "additionalProperties": { "type": "number" },
+      "minProperties": 1
+    },
+    "forecast_basis": {
+      "description": "Human-readable statement of the population the forecast was computed over, e.g. 'months 1-12 · 1,714 shipments'. Rendered verbatim next to every forecast number — ambiguity about which population a number came from is the fastest way to lose a reviewer.",
+      "type": "string", "minLength": 1
+    },
+    "forecast_partition": { "enum": ["history", "holdout", "full"], "default": "history" },
+
+    "realized": {
+      "description": "Same metric keys as `forecast`, computed over the holdout partition. Null until graded.",
+      "type": ["object", "null"],
+      "additionalProperties": { "type": "number" }
+    },
+    "realized_basis": { "type": ["string", "null"] },
+    "forecast_grade": {
+      "type": ["object", "null"],
+      "description": "Per-metric grade. The forecast is compared against a 95% central interval built by resampling the holdout shipments, not against a ratio: on a holdout this size most of a relative error is sampling noise, and grading noise as a verdict overstates what the measurement supports. `consistent` = the forecast falls inside the interval.",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["ci_low", "ci_high", "grade", "establishes_effect"],
+        "properties": {
+          "ci_low": { "type": "number" },
+          "ci_high": { "type": "number" },
+          "grade": { "enum": ["consistent", "overstated", "understated"] },
+          "establishes_effect": {
+            "type": "boolean",
+            "description": "False when the interval spans zero — the holdout cannot establish the change moved this metric at all, so a `consistent` grade there is not evidence of a good forecast."
+          }
+        }
+      }
+    }
+  }
+}
